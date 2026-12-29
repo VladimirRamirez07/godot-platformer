@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
 [ext_resource type="TileSet" path="res://assets/skins/forgegui/tileset.tres" id="2_tileset"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/moving_platform.tscn" id="6_moving"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/crumbling_platform.tscn" id="7_crumbling"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/walker.tscn" id="8_walker"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="11_pause"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/clouds.png" id="9_clouds"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/hills.png" id="10_hills"]
 
@@ -105,3 +106,5 @@ position = Vector2(960, 460)
 shape = SubResource("RectangleShape2D_death")
 
 [node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("11_pause")]

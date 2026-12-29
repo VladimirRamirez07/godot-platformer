@@ -4,7 +4,7 @@ Juego plataformero 2D estilo Mario Bros desarrollado en Godot 4 (GDScript). Proy
 
 ## Estado del proyecto
 
-En desarrollo. Fases 0 a 6 completadas: movimiento con game feel, nivel con tiles y camara, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art y animaciones.
+En desarrollo. Fases 0 a 7 completadas: movimiento con game feel, nivel con tiles y camara, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art, animaciones, menu principal, pausa, opciones guardadas y transiciones.
 
 ## Tecnologias
 
@@ -32,7 +32,7 @@ godot-platformer/
 │   ├── hazards/
 │   ├── levels/
 │   ├── ui/
-│   └── autoload/        Estado global (GameState) y estilos (SkinManager)
+│   └── autoload/        Estado (GameState), estilos (SkinManager), ajustes (Settings) y transiciones (SceneRouter)
 ├── assets/              Recursos
 │   ├── skins/           Estilos visuales (forgegui/, kenney/)
 │   ├── backgrounds/     Capas del fondo con parallax
@@ -46,7 +46,7 @@ godot-platformer/
 
 ## Arte y estilos visuales
 
-El juego tiene dos estilos visuales intercambiables en vivo con la tecla Tab, gestionados por el autoload `SkinManager`:
+El juego tiene dos estilos visuales intercambiables en vivo desde el menu Opciones, gestionados por el autoload `SkinManager` y guardados por `Settings`:
 
 - **ForgeGUI**: personaje (zorro aventurero), enemigo, monedas, pinchos y tiles generados con IA en [ForgeGUI](https://forgegui.com) a partir de prompts propios y reducidos a pixel art de 24 px (personajes) y 16 px (tiles).
 - **Kenney (CC0)**: [Pixel Platformer](https://kenney.nl/assets/pixel-platformer) de Kenney, licencia CC0 (ver `assets/skins/kenney/LICENSE_Kenney.txt`).
@@ -61,7 +61,7 @@ Cada Pull Request se valida automaticamente con GitHub Actions:
 
 - Importa el proyecto con Godot 4.8 en modo headless.
 - Ejecuta la escena principal y falla si aparece cualquier error.
-- Corre todas las pruebas de jugabilidad (`tests/test_*.gd`): pasar por debajo de las plataformas, subirse a ellas, reaparecer al caer, recoger monedas, perder vidas, game over, obstaculos, enemigos, estilos visuales y animaciones.
+- Corre todas las pruebas de jugabilidad (`tests/test_*.gd`): pasar por debajo de las plataformas, subirse a ellas, reaparecer al caer, recoger monedas, perder vidas, game over, obstaculos, enemigos, estilos visuales, animaciones, menus y pausa.
 - Verifica reglas de accesibilidad del nivel: cada grupo de pinchos deja suelo para tomar impulso y aterrizar, no tiene plataformas encima, y se puede saltar corriendo sin recibir dano.
 - Verifica la ubicacion justa de los enemigos: ninguno patrulla cerca del punto de inicio, ni en la zona de impulso o aterrizaje de un hueco o de un grupo de pinchos.
 
@@ -73,6 +73,7 @@ godot --headless --path . --script res://tests/test_collectibles.gd
 godot --headless --path . --script res://tests/test_hazards.gd
 godot --headless --path . --script res://tests/test_enemies.gd
 godot --headless --path . --script res://tests/test_skins.gd
+godot --headless --path . --script res://tests/test_menus.gd
 ```
 
 ## Como ejecutar
@@ -87,7 +88,8 @@ godot --headless --path . --script res://tests/test_skins.gd
 - Mover: flechas izquierda / derecha, o A / D
 - Saltar: barra espaciadora, flecha arriba, o W
 - Derrotar enemigos: caerles encima (mantener saltar al pisarlos rebota mas alto)
-- Cambiar de estilo visual: Tab
+- Pausa: Esc o P
+- Estilo visual, pantalla completa y volumen: menu Opciones (se guardan entre partidas)
 
 ## Hoja de ruta
 
@@ -98,7 +100,7 @@ godot --headless --path . --script res://tests/test_skins.gd
 - Fase 4: Obstaculos: pinchos, plataformas moviles y que se desmoronan, dano con retroceso (completada)
 - Fase 5: Enemigos con maquina de estados, stomp con rebote y puntaje (completada)
 - Fase 6: Arte y animacion: dos estilos visuales comparables en vivo, animaciones, squash and stretch, polvo y fondo con parallax (completada)
-- Fase 7: Menu principal, pausa, opciones y transiciones
+- Fase 7: Menu principal, pausa, opciones guardadas y transiciones con fundido (completada)
 - Fase 8: Niveles y progresion (meta, 3 niveles, selector, guardado)
 - Fase 9: Cinematicas (intro, fin de nivel, dialogos)
 - Fase 10: Audio (musica, efectos y mezcla)

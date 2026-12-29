@@ -1,0 +1,61 @@
+extends Control
+
+## Panel de opciones reutilizable (menu principal y pausa): estilo visual,
+## pantalla completa y volumen. Los cambios se aplican y guardan al momento
+## (autoload Settings). Esc o "Volver" lo cierran.
+
+signal closed
+
+@onready var skin_button: Button = %SkinButton
+@onready var fullscreen_check: CheckButton = %FullscreenCheck
+@onready var volume_slider: HSlider = %VolumeSlider
+@onready var volume_value: Label = %VolumeValue
+@onready var back_button: Button = %BackButton
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	hide()
+	skin_button.pressed.connect(func() -> void: Settings.next_skin(1))
+	skin_button.gui_input.connect(_on_skin_button_input)
+	fullscreen_check.toggled.connect(func(on: bool) -> void: Settings.set_fullscreen(on))
+	volume_slider.value_changed.connect(func(value: float) -> void: Settings.set_volume(value / 100.0))
+	back_button.pressed.connect(close)
+	Settings.changed.connect(_refresh)
+	MenuHelpers.link_hover_to_focus([skin_button, fullscreen_check, volume_slider, back_button])
+
+
+func open() -> void:
+	_refresh()
+	show()
+	skin_button.grab_focus()
+
+
+func close() -> void:
+	if not visible:
+		return
+	hide()
+	closed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func _on_skin_button_input(event: InputEvent) -> void:
+	# Izquierda y derecha tambien cambian el estilo.
+	if event.is_action_pressed("ui_left"):
+		Settings.next_skin(-1)
+		accept_event()
+	elif event.is_action_pressed("ui_right"):
+		Settings.next_skin(1)
+		accept_event()
+
+
+func _refresh() -> void:
+	skin_button.text = "<  %s  >" % SkinManager.label()
+	fullscreen_check.set_pressed_no_signal(Settings.fullscreen)
+	volume_slider.set_value_no_signal(roundf(Settings.volume * 100.0))
+	volume_value.text = "%d%%" % roundi(Settings.volume * 100.0)

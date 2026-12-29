@@ -2,7 +2,7 @@ extends Node2D
 
 ## Construye el nivel con tiles por codigo, coloca las monedas, configura los
 ## limites de la camara y maneja las vidas: caer al vacio o recibir dano de un
-## obstaculo resta una vida; sin vidas se reinicia el nivel.
+## obstaculo resta una vida; sin vidas se reinicia el nivel con un fundido.
 ## Los obstaculos (pinchos, plataformas moviles y que se desmoronan) estan
 ## colocados en la escena para poder ajustarlos desde el editor. El tileset y
 ## la decoracion salen del estilo visual activo (SkinManager).
@@ -138,7 +138,7 @@ func _lose_life() -> bool:
 	if GameState.is_game_over():
 		# Sin vidas: se reinicia el estado y el nivel completo.
 		GameState.reset()
-		get_tree().call_deferred("reload_current_scene")
+		SceneRouter.reload()
 		return true
 	return false
 

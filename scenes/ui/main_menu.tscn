@@ -1,0 +1,121 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/clouds.png" id="2_clouds"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hills.png" id="3_hills"]
+[ext_resource type="TileSet" path="res://assets/skins/forgegui/tileset.tres" id="4_tiles"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="5_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/options_menu.tscn" id="6_options"]
+
+[node name="MainMenu" type="Node2D"]
+script = ExtResource("1_menu")
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Color" type="ColorRect" parent="Sky"]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.529412, 0.807843, 0.921569, 1)
+
+[node name="Background" type="Node2D" parent="."]
+
+[node name="Clouds" type="Parallax2D" parent="Background"]
+repeat_size = Vector2(192, 0)
+autoscroll = Vector2(-6, 0)
+repeat_times = 6
+
+[node name="Sprite" type="Sprite2D" parent="Background/Clouds"]
+modulate = Color(1, 1, 1, 0.75)
+position = Vector2(96, 24)
+texture = ExtResource("2_clouds")
+
+[node name="Hills" type="Parallax2D" parent="Background"]
+repeat_size = Vector2(192, 0)
+autoscroll = Vector2(-10, 0)
+repeat_times = 6
+
+[node name="Sprite" type="Sprite2D" parent="Background/Hills"]
+position = Vector2(96, 272)
+texture = ExtResource("3_hills")
+
+[node name="Ground" type="Parallax2D" parent="Background"]
+repeat_size = Vector2(352, 0)
+repeat_times = 3
+
+[node name="Tiles" type="TileMapLayer" parent="Background/Ground"]
+tile_set = ExtResource("4_tiles")
+
+[node name="Hero" type="AnimatedSprite2D" parent="."]
+position = Vector2(60, 280)
+scale = Vector2(2, 2)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="UI"]
+offset_top = 30.0
+offset_right = 640.0
+offset_bottom = 100.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.09, 0.17, 1)
+theme_override_colors/font_shadow_color = Color(0.86, 0.45, 0.12, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 14
+theme_override_constants/shadow_outline_size = 14
+theme_override_font_sizes/font_size = 58
+text = "PIXEL LEAP"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="UI"]
+offset_top = 104.0
+offset_right = 640.0
+offset_bottom = 124.0
+theme = ExtResource("5_theme")
+theme_override_font_sizes/font_size = 12
+text = "Una aventura de plataformas"
+horizontal_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="UI"]
+offset_left = 250.0
+offset_top = 144.0
+offset_right = 390.0
+offset_bottom = 240.0
+theme = ExtResource("5_theme")
+theme_override_constants/separation = 6
+
+[node name="PlayButton" type="Button" parent="UI/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Jugar"
+
+[node name="OptionsButton" type="Button" parent="UI/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Opciones"
+
+[node name="QuitButton" type="Button" parent="UI/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Salir"
+
+[node name="Controls" type="Label" parent="UI"]
+offset_left = 10.0
+offset_top = 340.0
+offset_right = 500.0
+offset_bottom = 356.0
+theme = ExtResource("5_theme")
+theme_override_font_sizes/font_size = 10
+text = "Flechas o WASD: mover    Espacio: saltar    Esc: pausa"
+
+[node name="Version" type="Label" parent="UI"]
+offset_left = 520.0
+offset_top = 340.0
+offset_right = 630.0
+offset_bottom = 356.0
+theme = ExtResource("5_theme")
+theme_override_font_sizes/font_size = 10
+text = "v0.7.0"
+horizontal_alignment = 2
+
+[node name="OptionsMenu" parent="UI" instance=ExtResource("6_options")]

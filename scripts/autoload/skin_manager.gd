@@ -2,8 +2,8 @@ extends Node
 
 ## Estilos visuales del juego (autoload "SkinManager").
 ## Todos los elementos graficos piden aca sus texturas y animaciones y se
-## actualizan en vivo con la senal skin_changed. La accion "toggle_skin"
-## (tecla Tab) alterna entre los estilos disponibles.
+## actualizan en vivo con la senal skin_changed. El estilo se elige en el menu
+## de opciones (autoload Settings), que lo guarda entre partidas.
 ##
 ## Cada estilo vive en res://assets/skins/<id>/ con los mismos archivos:
 ## player.png, enemy.png, coin.png (hojas de animacion en una fila),
@@ -73,11 +73,6 @@ const SKINS: Dictionary = {
 var current: String = DEFAULT_SKIN
 var _frames_cache: Dictionary = {}
 var _texture_cache: Dictionary = {}
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_skin"):
-		toggle()
 
 
 func label() -> String:
