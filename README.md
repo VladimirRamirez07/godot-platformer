@@ -4,7 +4,7 @@ Juego plataformero 2D estilo Mario Bros desarrollado en Godot 4 (GDScript). Proy
 
 ## Estado del proyecto
 
-En desarrollo. Fases 0 a 3 completadas: movimiento con game feel, nivel con tiles y camara, monedas, vidas y HUD.
+En desarrollo. Fases 0 a 4 completadas: movimiento con game feel, nivel con tiles y camara, monedas, vidas, HUD y obstaculos.
 
 ## Tecnologias
 
@@ -23,11 +23,13 @@ godot-platformer/
 │   ├── levels/          Niveles
 │   ├── enemies/         Enemigos
 │   ├── collectibles/    Monedas y objetos
+│   ├── hazards/         Pinchos y plataformas especiales
 │   └── ui/              Interfaz de usuario (HUD)
 ├── scripts/             Codigo GDScript
 │   ├── player/
 │   ├── enemies/
 │   ├── collectibles/
+│   ├── hazards/
 │   ├── levels/
 │   ├── ui/
 │   └── autoload/        Estado global (GameState)
@@ -47,13 +49,15 @@ Cada Pull Request se valida automaticamente con GitHub Actions:
 
 - Importa el proyecto con Godot 4.8 en modo headless.
 - Ejecuta la escena principal y falla si aparece cualquier error.
-- Corre todas las pruebas de jugabilidad (`tests/test_*.gd`): pasar por debajo de las plataformas, subirse a ellas, reaparecer al caer, recoger monedas, perder vidas y game over.
+- Corre todas las pruebas de jugabilidad (`tests/test_*.gd`): pasar por debajo de las plataformas, subirse a ellas, reaparecer al caer, recoger monedas, perder vidas, game over y obstaculos.
+- Verifica reglas de accesibilidad del nivel: cada grupo de pinchos deja suelo para tomar impulso y aterrizar, no tiene plataformas encima, y se puede saltar corriendo sin recibir dano.
 
 Para correr las pruebas localmente:
 
 ```
 godot --headless --path . --script res://tests/test_level_01.gd
 godot --headless --path . --script res://tests/test_collectibles.gd
+godot --headless --path . --script res://tests/test_hazards.gd
 ```
 
 ## Como ejecutar
@@ -74,10 +78,14 @@ godot --headless --path . --script res://tests/test_collectibles.gd
 - Fase 1: Movimiento del jugador con game feel (completada)
 - Fase 2: Mundo con tiles, camara y respawn (completada)
 - Fase 3: Monedas, vidas y HUD (completada)
-- Fase 4: Enemigos y maquina de estados
-- Fase 5: Flujo de juego (menu, meta, pausa, game over)
-- Fase 6: Audio, animaciones y arte final
-- Fase 7: Exportacion a web y pulido (README con badges y galeria de GIFs)
+- Fase 4: Obstaculos: pinchos, plataformas moviles y que se desmoronan, dano con retroceso (completada)
+- Fase 5: Enemigos con maquina de estados y stomp
+- Fase 6: Arte y animacion del jugador (sprites, animaciones, particulas)
+- Fase 7: Menu principal, pausa, opciones y transiciones
+- Fase 8: Niveles y progresion (meta, 3 niveles, selector, guardado)
+- Fase 9: Cinematicas (intro, fin de nivel, dialogos)
+- Fase 10: Audio (musica, efectos y mezcla)
+- Fase 11: Exportacion a web y pulido final (README con badges y galeria de GIFs)
 
 ## Licencia
 

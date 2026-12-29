@@ -6,6 +6,9 @@ extends CharacterBody2D
 ## - Salto variable (soltar el boton corta el salto).
 ## - Coyote time (saltar un instante despues de dejar el borde).
 ## - Jump buffer (registrar el salto un instante antes de tocar el piso).
+## Ademas maneja el dano: retroceso, invulnerabilidad temporal y parpadeo.
+
+signal hurt
 
 @export_group("Movimiento")
 @export var speed: float = 180.0
@@ -23,19 +26,68 @@ extends CharacterBody2D
 @export var coyote_time: float = 0.1
 @export var jump_buffer_time: float = 0.12
 
+@export_group("Dano")
+@export var invulnerability_time: float = 1.2
+@export var knockback: Vector2 = Vector2(170.0, -240.0)
+@export var knockback_lock_time: float = 0.25
+@export var blink_interval: float = 0.08
+
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
+var _invulnerable_timer: float = 0.0
+var _knockback_timer: float = 0.0
+
+
+func is_invulnerable() -> bool:
+	return _invulnerable_timer > 0.0
 
 
 func _physics_process(delta: float) -> void:
 	_update_timers(delta)
 	_apply_gravity(delta)
-	_handle_jump()
-	_handle_horizontal(delta)
+	if _knockback_timer <= 0.0:
+		_handle_jump()
+		_handle_horizontal(delta)
 	move_and_slide()
 
 
+func _process(_delta: float) -> void:
+	# Parpadeo mientras dura la invulnerabilidad.
+	if is_invulnerable():
+		var phase: int = int(_invulnerable_timer / blink_interval)
+		modulate.a = 0.35 if phase % 2 == 0 else 1.0
+	else:
+		modulate.a = 1.0
+
+
+## Recibe dano desde una posicion: empuja al jugador en sentido contrario
+## y lo deja invulnerable un momento. Ignora golpes durante la invulnerabilidad.
+func take_damage(source_position: Vector2) -> void:
+	if is_invulnerable():
+		return
+	_invulnerable_timer = invulnerability_time
+	_knockback_timer = knockback_lock_time
+	var direction: float = signf(global_position.x - source_position.x)
+	if direction == 0.0:
+		direction = -1.0
+	velocity = Vector2(direction * knockback.x, knockback.y)
+	hurt.emit()
+
+
+## Deja al jugador quieto y sin estados temporales (al reaparecer).
+func reset_state() -> void:
+	velocity = Vector2.ZERO
+	_invulnerable_timer = 0.0
+	_knockback_timer = 0.0
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
+	modulate.a = 1.0
+
+
 func _update_timers(delta: float) -> void:
+	_invulnerable_timer = maxf(_invulnerable_timer - delta, 0.0)
+	_knockback_timer = maxf(_knockback_timer - delta, 0.0)
+
 	if is_on_floor():
 		_coyote_timer = coyote_time
 	else:

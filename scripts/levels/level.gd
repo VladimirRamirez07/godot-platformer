@@ -1,7 +1,10 @@
 extends Node2D
 
 ## Construye el nivel con tiles por codigo, coloca las monedas, configura los
-## limites de la camara y maneja las vidas cuando el jugador cae al vacio.
+## limites de la camara y maneja las vidas: caer al vacio o recibir dano de un
+## obstaculo resta una vida; sin vidas se reinicia el nivel.
+## Los obstaculos (pinchos, plataformas moviles y que se desmoronan) estan
+## colocados en la escena para poder ajustarlos desde el editor.
 
 @export var tile_size: int = 16
 @export var level_tiles_wide: int = 120
@@ -28,14 +31,16 @@ func _ready() -> void:
 	_reset_player()
 	_setup_camera_limits()
 	death_zone.body_entered.connect(_on_death_zone_body_entered)
+	player.hurt.connect(_on_player_hurt)
 
 
 func _build_level() -> void:
-	# Columnas sin suelo (vacios para caer y volver a aparecer).
+	# Columnas sin suelo. El segundo hueco es ancho y se cruza con la
+	# plataforma movil.
 	var gap_columns: Dictionary = {}
 	for c in range(26, 30):
 		gap_columns[c] = true
-	for c in range(58, 62):
+	for c in range(58, 66):
 		gap_columns[c] = true
 
 	# Suelo con tierra debajo.
@@ -49,14 +54,13 @@ func _build_level() -> void:
 	# Plataformas en escalera: cada una esta a 3 tiles de una superficie
 	# ya alcanzable, para que TODAS se puedan alcanzar saltando.
 	# Son de un solo sentido: se atraviesan desde abajo y por debajo.
+	# (Las de x 46 y x 98 son plataformas que se desmoronan, en la escena.)
 	_platform(10, ground_row - 3, 3)
 	_platform(16, ground_row - 6, 3)
 	_platform(21, ground_row - 9, 4)
 	_platform(38, ground_row - 3, 4)
-	_platform(46, ground_row - 3, 3)
 	_platform(70, ground_row - 3, 4)
 	_platform(90, ground_row - 3, 5)
-	_platform(98, ground_row - 6, 3)
 
 
 func _platform(start_x: int, y: int, length: int) -> void:
@@ -78,7 +82,7 @@ func _spawn_coins() -> void:
 		Vector2i(27, g - 3), Vector2i(28, g - 3),
 		# Plataformas del medio
 		Vector2i(39, g - 4), Vector2i(40, g - 4), Vector2i(47, g - 4),
-		# Arco sobre el segundo hueco
+		# Sobre el hueco ancho (se toman desde la plataforma movil)
 		Vector2i(59, g - 3), Vector2i(60, g - 3),
 		Vector2i(71, g - 4), Vector2i(72, g - 4),
 		Vector2i(80, g - 1), Vector2i(81, g - 1), Vector2i(82, g - 1),
@@ -104,16 +108,27 @@ func _setup_camera_limits() -> void:
 
 func _reset_player() -> void:
 	player.global_position = spawn_point.global_position
-	player.velocity = Vector2.ZERO
+	player.reset_state()
 
 
-func _on_death_zone_body_entered(body: Node2D) -> void:
-	if body != player:
-		return
+## Resta una vida. Devuelve true si se acabaron (y ya se pidio reiniciar).
+func _lose_life() -> bool:
 	GameState.lose_life()
 	if GameState.is_game_over():
 		# Sin vidas: se reinicia el estado y el nivel completo.
 		GameState.reset()
 		get_tree().call_deferred("reload_current_scene")
-	else:
+		return true
+	return false
+
+
+func _on_death_zone_body_entered(body: Node2D) -> void:
+	if body != player:
+		return
+	if not _lose_life():
 		_reset_player()
+
+
+func _on_player_hurt() -> void:
+	# El jugador ya recibio el retroceso; solo se descuenta la vida.
+	_lose_life()
