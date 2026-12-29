@@ -134,6 +134,7 @@ func _process(_delta: float) -> void:
 func take_damage(source_position: Vector2) -> void:
 	if is_invulnerable() or not controls_enabled:
 		return
+	Audio.play_sfx("hurt")
 	_invulnerable_timer = invulnerability_time
 	_knockback_timer = knockback_lock_time
 	var direction: float = signf(global_position.x - source_position.x)
@@ -197,6 +198,7 @@ func _apply_gravity(delta: float) -> void:
 func _handle_jump() -> void:
 	# Salto con coyote time y jump buffer combinados.
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
+		Audio.play_sfx("jump", 0.03)
 		velocity.y = jump_velocity
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
@@ -214,6 +216,7 @@ func _handle_swim(delta: float) -> void:
 	_stroke_timer = maxf(_stroke_timer - delta, 0.0)
 	if Input.is_action_just_pressed("jump") and _stroke_timer <= 0.0:
 		velocity.y = swim_exit_jump if _near_surface() else swim_stroke
+		Audio.play_sfx("jump" if _near_surface() else "stroke", 0.06)
 		_stroke_timer = swim_stroke_cooldown
 		_squash(Vector2(0.9, 1.1))
 	var direction: float = Input.get_axis("move_left", "move_right")

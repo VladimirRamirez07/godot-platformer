@@ -10,6 +10,7 @@ func _ready() -> void:
 
 
 func _play() -> void:
+	Audio.play_music("intro")
 	# Montana lejana con el faro encendido en la cima, al atardecer.
 	_add_mountain()
 	place_beacon(Vector2(500, 96))
@@ -24,6 +25,7 @@ func _play() -> void:
 	rain.emitting = true
 	await wait(1.2)
 	do_flash()
+	Audio.play_sfx("crumble", 0.0, 4.0)
 	shake(0.5, 5.0)
 	set_beacon(false, 0.3)
 	await say("Una noche, una tormenta lo apagó y el valle quedó a oscuras.", 1.8)

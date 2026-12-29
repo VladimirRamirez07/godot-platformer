@@ -26,6 +26,7 @@ var credits_box: VBoxContainer
 
 
 func _play() -> void:
+	Audio.play_music("ending")
 	sky.color = SKY_NIGHT
 	world_tint.color = WORLD_NIGHT
 	stars.modulate.a = 1.0
@@ -41,6 +42,7 @@ func _play() -> void:
 
 	# El faro se enciende y amanece.
 	do_flash(0.7)
+	Audio.play_sfx("beacon")
 	set_beacon(true, 0.8)
 	sparks.emitting = true
 	await wait(0.6)

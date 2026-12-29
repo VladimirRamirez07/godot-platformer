@@ -49,6 +49,7 @@ func pause() -> void:
 	if is_open() or not enabled:
 		return
 	get_tree().paused = true
+	Audio.play_sfx("pause")
 	root_control.show()
 	buttons.show()
 	resume_button.grab_focus()

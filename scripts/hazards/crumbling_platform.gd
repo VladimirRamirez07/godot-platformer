@@ -52,6 +52,7 @@ func _build_detector(width: float) -> void:
 
 
 func _crumble() -> void:
+	Audio.play_sfx_at("crumble", global_position, -4.0)
 	# Temblor de aviso.
 	var shake: Tween = create_tween()
 	var step: float = shake_time / 6.0

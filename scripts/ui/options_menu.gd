@@ -1,7 +1,8 @@
 extends Control
 
 ## Panel de opciones reutilizable (menu principal y pausa): estilo visual,
-## pantalla completa, volumen y borrar el progreso (pide confirmar). Los cambios se aplican y guardan al momento
+## pantalla completa, volumenes (general, musica y efectos) y borrar el
+## progreso (pide confirmar). Los cambios se aplican y guardan al momento
 ## (autoload Settings). Esc o "Volver" lo cierran.
 
 signal closed
@@ -10,6 +11,10 @@ signal closed
 @onready var fullscreen_check: CheckButton = %FullscreenCheck
 @onready var volume_slider: HSlider = %VolumeSlider
 @onready var volume_value: Label = %VolumeValue
+@onready var music_slider: HSlider = %MusicSlider
+@onready var music_value: Label = %MusicValue
+@onready var sfx_slider: HSlider = %SfxSlider
+@onready var sfx_value: Label = %SfxValue
 @onready var back_button: Button = %BackButton
 @onready var erase_button: Button = %EraseButton
 
@@ -27,11 +32,16 @@ func _ready() -> void:
 	skin_button.gui_input.connect(_on_skin_button_input)
 	fullscreen_check.toggled.connect(func(on: bool) -> void: Settings.set_fullscreen(on))
 	volume_slider.value_changed.connect(func(value: float) -> void: Settings.set_volume(value / 100.0))
+	music_slider.value_changed.connect(func(value: float) -> void: Settings.set_music_volume(value / 100.0))
+	# Al mover el volumen de efectos suena uno, para escuchar como queda.
+	sfx_slider.value_changed.connect(func(value: float) -> void:
+		Settings.set_sfx_volume(value / 100.0)
+		Audio.play_sfx("coin"))
 	back_button.pressed.connect(close)
 	erase_button.pressed.connect(_on_erase_pressed)
 	erase_button.focus_exited.connect(_disarm_erase)
 	Settings.changed.connect(_refresh)
-	MenuHelpers.link_hover_to_focus([skin_button, fullscreen_check, volume_slider, erase_button, back_button])
+	MenuHelpers.link_hover_to_focus([skin_button, fullscreen_check, volume_slider, music_slider, sfx_slider, erase_button, back_button])
 
 
 func open() -> void:
@@ -69,6 +79,10 @@ func _refresh() -> void:
 	fullscreen_check.set_pressed_no_signal(Settings.fullscreen)
 	volume_slider.set_value_no_signal(roundf(Settings.volume * 100.0))
 	volume_value.text = "%d%%" % roundi(Settings.volume * 100.0)
+	music_slider.set_value_no_signal(roundf(Settings.music_volume * 100.0))
+	music_value.text = "%d%%" % roundi(Settings.music_volume * 100.0)
+	sfx_slider.set_value_no_signal(roundf(Settings.sfx_volume * 100.0))
+	sfx_value.text = "%d%%" % roundi(Settings.sfx_volume * 100.0)
 
 
 ## El primer clic pide confirmar; el segundo borra el progreso guardado.

@@ -49,6 +49,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _launch() -> void:
+	Audio.play_sfx_at("fireball", global_position, -3.0)
 	is_flying = true
 	visible = true
 	# Velocidad justa para subir height_tiles por encima del suelo.

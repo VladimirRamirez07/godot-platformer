@@ -19,6 +19,7 @@ var cards: Array[Button] = []
 func _ready() -> void:
 	get_tree().paused = false
 	SkinManager.set_theme("pradera")
+	Audio.play_music("menu")
 	_build_cards()
 	back_button.pressed.connect(SceneRouter.to_main_menu)
 	intro_button.pressed.connect(SceneRouter.play_intro)
