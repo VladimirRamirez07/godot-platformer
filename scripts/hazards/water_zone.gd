@@ -67,6 +67,7 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		body.enter_water(surface_y)
+		Audio.play_sfx("splash", 0.05)
 		_splash(body.global_position.x)
 
 

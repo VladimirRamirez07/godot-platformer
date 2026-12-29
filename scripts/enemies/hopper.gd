@@ -46,6 +46,7 @@ func _move(delta: float) -> void:
 
 func _hop() -> void:
 	_timer = hop_interval
+	Audio.play_sfx_at("hop", global_position, -6.0)
 	_choose_direction()
 	_update_facing()
 	# Si adelante no hay suelo, o se llego al limite, salta hacia el otro lado.

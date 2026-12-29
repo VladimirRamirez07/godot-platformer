@@ -30,9 +30,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -150.0
-offset_top = -106.0
+offset_top = -130.0
 offset_right = 150.0
-offset_bottom = 106.0
+offset_bottom = 130.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -74,7 +74,7 @@ size_flags_horizontal = 3
 
 [node name="VolumeLabel" type="Label" parent="Panel/VBox/Grid"]
 layout_mode = 2
-text = "Volumen"
+text = "Volumen general"
 
 [node name="VolumeRow" type="HBoxContainer" parent="Panel/VBox/Grid"]
 layout_mode = 2
@@ -90,6 +90,54 @@ step = 10.0
 value = 80.0
 
 [node name="VolumeValue" type="Label" parent="Panel/VBox/Grid/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+text = "80%"
+horizontal_alignment = 2
+
+[node name="MusicLabel" type="Label" parent="Panel/VBox/Grid"]
+layout_mode = 2
+text = "Música"
+
+[node name="MusicRow" type="HBoxContainer" parent="Panel/VBox/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="MusicSlider" type="HSlider" parent="Panel/VBox/Grid/MusicRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 10.0
+value = 80.0
+
+[node name="MusicValue" type="Label" parent="Panel/VBox/Grid/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+text = "80%"
+horizontal_alignment = 2
+
+[node name="SfxLabel" type="Label" parent="Panel/VBox/Grid"]
+layout_mode = 2
+text = "Efectos"
+
+[node name="SfxRow" type="HBoxContainer" parent="Panel/VBox/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SfxSlider" type="HSlider" parent="Panel/VBox/Grid/SfxRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 10.0
+value = 80.0
+
+[node name="SfxValue" type="Label" parent="Panel/VBox/Grid/SfxRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(36, 0)
 layout_mode = 2

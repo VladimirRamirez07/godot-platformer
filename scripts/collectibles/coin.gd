@@ -34,6 +34,7 @@ func _on_body_entered(body: Node2D) -> void:
 	_collected = true
 	GameState.add_coin(value)
 	GameState.add_score(points)
+	Audio.play_sfx("coin", 0.04)
 	set_deferred("monitoring", false)
 
 	# Pequena animacion de recoleccion antes de desaparecer.

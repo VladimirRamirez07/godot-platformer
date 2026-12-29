@@ -116,6 +116,7 @@ func _is_stomp(player: Node2D) -> bool:
 func _get_stomped(player: Node2D) -> void:
 	state = State.STOMPED
 	player.bounce()
+	Audio.play_sfx("stomp")
 	GameState.add_score(stomp_points)
 	stomped.emit()
 	body_shape.set_deferred("disabled", true)

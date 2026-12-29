@@ -13,11 +13,15 @@ config_version=5
 [application]
 
 config/name="Pixel Leap"
-config/version="0.11.0"
+config/version="0.12.0"
 config/description="Juego plataformero 2D estilo Mario Bros hecho en Godot 4 (GDScript)."
 run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
 
 [autoload]
 
@@ -25,6 +29,7 @@ GameState="*res://scripts/autoload/game_state.gd"
 SkinManager="*res://scripts/autoload/skin_manager.gd"
 Settings="*res://scripts/autoload/settings.gd"
 SceneRouter="*res://scripts/autoload/scene_router.gd"
+Audio="*res://scripts/autoload/audio.gd"
 Progress="*res://scripts/autoload/progress.gd"
 
 [display]

@@ -4,7 +4,7 @@ Juego plataformero 2D estilo Mario Bros desarrollado en Godot 4 (GDScript). Proy
 
 ## Estado del proyecto
 
-En desarrollo. Fases 0 a 11 completadas: movimiento con game feel y nado, 7 niveles en 5 mundos tematicos (pradera, lava, cielo, lago y cumbre) con meta y tiempo limite, 6 tipos de enemigos, cinematicas de intro y final con creditos, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art, animaciones, menus, pausa, opciones y progreso guardados, selector de niveles y transiciones.
+En desarrollo. Fases 0 a 12 completadas: movimiento con game feel y nado, musica y efectos de sonido originales, 7 niveles en 5 mundos tematicos (pradera, lava, cielo, lago y cumbre) con meta y tiempo limite, 6 tipos de enemigos, cinematicas de intro y final con creditos, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art, animaciones, menus, pausa, opciones y progreso guardados, selector de niveles y transiciones.
 
 ## Tecnologias
 
@@ -95,6 +95,22 @@ El fondo con parallax usa las capas de Kenney. Todos los disenos son originales 
 
 Los mundos de lava, cielo, lago y cumbre recolorean ese arte con paletas propias (`tools/build_themes.py`), y los enemigos nuevos, la lava y los objetos son disenos propios dibujados en pixel art por script (`tools/build_enemies.py`, `tools/build_props.py`). Los assets de los estilos se regeneran con `tools/build_skins.py`, que recorta cada cuadro y lo reduce eligiendo el color dominante de cada bloque para mantener el pixel art nitido.
 
+## Audio
+
+Toda la musica y los efectos son originales: se componen por codigo en estilo chiptune de 8 bits con `tools/build_audio.py` (ondas cuadradas, triangulares y ruido, sin muestras externas). Cada tema es un bucle sin cortes de 16 compases con melodia, bajo, arpegio y bateria, armado sobre una progresion de acordes.
+
+| Tema | Donde suena | Caracter |
+|---|---|---|
+| menu | Menu y selector | Alegre, en Do mayor |
+| pradera | Mundo 1 | Rapido y saltarin, con bajo caminante |
+| lava | Caverna de lava | Re menor, bateria constante |
+| cielo | Reino de las nubes | Lento y aereo, melodia triangular |
+| lago | Lago | Tranquilo, modo dorico |
+| cumbre | La Cumbre | Epico y rapido, Mi menor |
+| intro / ending | Cinematicas | Calmo / triunfal |
+
+Ademas hay jingles de nivel completado y de game over, y 15 efectos (salto, moneda, pisoton, dano, caida, salpicadura, brazada, bola de fuego, bandera, faro, menu, pausa...). El autoload `Audio` cambia de tema con un fundido cruzado, baja la musica en pausa y solo hace sonar los efectos lejanos (bolas de fuego, saltarines) si estan a la vista. En Opciones se ajustan por separado el volumen general, la musica y los efectos.
+
 ## Calidad y CI
 
 Cada Pull Request se valida automaticamente con GitHub Actions:
@@ -119,6 +135,7 @@ godot --headless --path . --script res://tests/test_progress.gd
 godot --headless --path . --script res://tests/test_cinematics.gd
 godot --headless --path . --script res://tests/test_enemy_types.gd
 godot --headless --path . --script res://tests/test_water.gd
+godot --headless --path . --script res://tests/test_audio.gd
 ```
 
 ## Como ejecutar
@@ -150,7 +167,7 @@ godot --headless --path . --script res://tests/test_water.gd
 - Fase 9: Cinematicas: intro con la historia, tarjeta de presentacion de cada nivel y final con creditos (completada)
 - Fase 10: Mundos tematicos (lava y cielo) y nuevos enemigos: saltarin, erizo, murcielago y bolas de fuego (completada)
 - Fase 11: Mundo del lago con nado y peces, y nivel final La Cumbre con el faro como meta (completada)
-- Fase 12: Audio (musica, efectos y mezcla)
+- Fase 12: Audio: musica chiptune original por mundo, jingles, 15 efectos y volumenes separados (completada)
 - Fase 13: Exportacion a web y pulido final (README con badges, galeria de GIFs y Releases)
 
 ## Licencia

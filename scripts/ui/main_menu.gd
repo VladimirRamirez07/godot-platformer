@@ -37,6 +37,7 @@ var _airborne: bool = false
 func _ready() -> void:
 	get_tree().paused = false
 	SkinManager.set_theme("pradera")
+	Audio.play_music("menu")
 	_ground_y = hero.position.y
 	_jump_timer = randf_range(JUMP_EVERY.x, JUMP_EVERY.y)
 	_build_ground()
@@ -48,7 +49,7 @@ func _ready() -> void:
 	options_menu.closed.connect(_on_options_closed)
 	# En la version web no se puede cerrar la pestana desde el juego.
 	quit_button.visible = not OS.has_feature("web")
-	version_label.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.11.0")
+	version_label.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.12.0")
 	MenuHelpers.link_hover_to_focus([play_button, options_button, quit_button])
 	play_button.grab_focus()
 

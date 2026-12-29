@@ -76,6 +76,8 @@ const LAVA_FRAMES: Array[String] = [
 	"res://assets/props/lava_0.png", "res://assets/props/lava_1.png", "res://assets/props/lava_2.png",
 ]
 const LAVA_FRAME_TIME: float = 0.22
+## Tema musical de cada mundo.
+const THEME_MUSIC: Dictionary = {"pradera": "pradera", "lava": "lava", "cielo": "cielo", "lago": "lago", "cumbre": "cumbre"}
 
 @onready var terrain: TileMapLayer = $Terrain
 @onready var player: CharacterBody2D = $Player
@@ -115,6 +117,7 @@ func _ready() -> void:
 	_setup_camera_limits()
 	_setup_death_zone()
 	time_left = time_limit
+	Audio.play_music(THEME_MUSIC.get(theme, "pradera"))
 	hud.set_world(level_id)
 	hud.set_time(ceili(time_left))
 	death_zone.body_entered.connect(_on_death_zone_body_entered)
@@ -134,6 +137,7 @@ func _process(delta: float) -> void:
 	hud.set_time(ceili(time_left))
 	if time_left <= 0.0:
 		# Se acabo el tiempo: se pierde una vida y se reinicia el reloj.
+		Audio.play_sfx("fall")
 		if not _lose_life():
 			_reset_player()
 			time_left = time_limit
@@ -375,6 +379,7 @@ func _lose_life() -> bool:
 func _on_death_zone_body_entered(body: Node2D) -> void:
 	if body != player or state != State.PLAYING:
 		return
+	Audio.play_sfx("fall")
 	if not _lose_life():
 		_reset_player()
 
@@ -387,6 +392,7 @@ func _on_player_hurt() -> void:
 func _show_game_over() -> void:
 	state = State.GAME_OVER
 	pause_menu.enabled = false
+	Audio.play_jingle("gameover")
 	var screen: CanvasLayer = GAME_OVER_SCENE.instantiate()
 	add_child(screen)
 	get_tree().paused = true
@@ -402,6 +408,8 @@ func _on_goal_reached(bonus: int) -> void:
 	pause_menu.enabled = false
 	player.controls_enabled = false
 	GameState.add_score(bonus)
+	Audio.stop_music(0.3)
+	Audio.play_sfx("beacon" if goal_is_beacon else "flag")
 	await goal.flag_lowered
 	# El tiempo que sobra se convierte en puntos, segundo a segundo.
 	var seconds: int = ceili(time_left)
@@ -414,6 +422,7 @@ func _on_goal_reached(bonus: int) -> void:
 		await get_tree().create_timer(TIME_COUNT_STEP).timeout
 	state = State.CLEARED
 	var is_record: bool = Progress.record_completion(level_id, GameState.level_score(), GameState.level_coins(), ceili(time_left))
+	Audio.play_jingle("clear")
 	var screen: CanvasLayer = COMPLETE_SCENE.instantiate()
 	add_child(screen)
 	screen.show_results({
