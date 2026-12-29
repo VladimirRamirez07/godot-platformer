@@ -2,7 +2,8 @@
 
 Uso:
     python tools/build_props.py assets/props
-Genera pole.png (mastil con esfera) y flag.png (bandera de 2 cuadros que ondea).
+Genera pole.png (mastil con esfera), flag.png (bandera de 2 cuadros que ondea)
+y beacon.png (faro de piedra: 1 cuadro apagado y 3 cuadros de llama).
 Requiere Pillow.
 """
 import sys
@@ -84,11 +85,67 @@ def build_flag() -> Image.Image:
     return sheet
 
 
+STONE = (150, 146, 160, 255)
+STONE_LIGHT = (190, 186, 198, 255)
+STONE_SHADE = (100, 96, 112, 255)
+METAL = (92, 70, 58, 255)
+METAL_LIGHT = (140, 108, 86, 255)
+FIRE_OUT = (255, 236, 140, 255)
+FIRE_MID = (255, 160, 48, 255)
+FIRE_IN = (232, 72, 36, 255)
+EMBER = (110, 60, 50, 255)
+
+
+def build_beacon() -> Image.Image:
+    """Faro de 24x40: pedestal de piedra, cuenco de metal y llama animada."""
+    w, h = 24, 40
+    sheet = Image.new("RGBA", (w * 4, h), (0, 0, 0, 0))
+    flames = [
+        None,
+        ["....O.......", "...OO..O....", "...OMO.OO...", "..OMMMOOMO..", "..OMIMMMMO..", ".OMMIIIMMMO.", ".OMIIIIIMMO.", "..OMIIIIMO.."],
+        [".......O....", "....O.OO....", "...OMOOMO...", "..OMMMMMO...", "..OMIIMMMO..", ".OMMIIIIMO..", ".OMIIIIIMMO.", "..OMIIIIMO.."],
+        ["...O........", "...OO..O....", "..OMO.OMO...", "..OMMOMMMO..", ".OMMIMMIMO..", ".OMIIIIIMMO.", ".OMIIIIIIMO.", "..OMIIIIMO.."],
+    ]
+    fire = {"O": FIRE_OUT, "M": FIRE_MID, "I": FIRE_IN}
+    for frame in range(4):
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        px = img.load()
+        # Pedestal de piedra (16 px de ancho, 22 de alto) con contorno.
+        for y in range(18, 40):
+            for x in range(4, 20):
+                edge = x in (4, 19) or y in (18, 39)
+                if edge:
+                    px[x, y] = OUTLINE
+                elif (y - 18) % 6 == 0 or (x + (6 if ((y - 18) // 6) % 2 else 0)) % 12 == 0:
+                    px[x, y] = STONE_SHADE
+                elif x < 8:
+                    px[x, y] = STONE_LIGHT
+                else:
+                    px[x, y] = STONE
+        # Cuenco de metal.
+        for y in range(12, 18):
+            inset = (y - 12) // 2
+            for x in range(2 + inset, 22 - inset):
+                edge = x in (2 + inset, 21 - inset) or y in (12, 17)
+                px[x, y] = OUTLINE if edge else (METAL_LIGHT if y == 13 else METAL)
+        if flames[frame] is None:
+            for x in range(6, 18, 2):
+                px[x, 11] = EMBER
+        else:
+            for dy, row in enumerate(flames[frame]):
+                for dx, c in enumerate(row):
+                    if c in fire:
+                        px[6 + dx, 4 + dy] = fire[c]
+        sheet.paste(img, (frame * w, 0))
+    return sheet
+
+
 def main() -> None:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "assets/props")
     out.mkdir(parents=True, exist_ok=True)
     build_pole().save(out / "pole.png")
     build_flag().save(out / "flag.png")
+    build_beacon().save(out / "beacon.png")
     print("props generados en", out)
 
 

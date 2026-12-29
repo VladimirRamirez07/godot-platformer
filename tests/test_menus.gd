@@ -33,6 +33,7 @@ var _hero_turned: bool = false
 var _hero_jumped: bool = false
 var _elapsed: float = 0.0
 var _card_pressed_at: int = -1
+var _card_wait: bool = true
 var _hero_checked: bool = false
 
 
@@ -43,6 +44,8 @@ func _initialize() -> void:
 	_game_state = root.get_node("GameState")
 	root.get_node("Progress").unlocked = 1
 	root.get_node("Progress").best = {}
+	# La intro tiene su propia prueba (test_cinematics.gd).
+	root.get_node("Progress").intro_seen = true
 	_settings.path = TEST_SETTINGS
 	_settings.save_enabled = true
 	_settings.set_skin(_skins.DEFAULT_SKIN)
@@ -159,6 +162,12 @@ func _test_pause() -> void:
 	var level: Node = current_scene
 	var pause_menu: CanvasLayer = level.get_node("PauseMenu")
 	var player: CharacterBody2D = level.get_node("Player")
+	# Primero se espera a que termine la tarjeta de presentacion del nivel.
+	if _card_wait:
+		if level.get_node_or_null("LevelCard") == null and not paused:
+			_card_wait = false
+			_frames = 0
+		return
 	if _frames == 1:
 		var event: InputEventAction = InputEventAction.new()
 		event.action = "pause"

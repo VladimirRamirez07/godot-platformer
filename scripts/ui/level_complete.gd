@@ -2,7 +2,7 @@ extends CanvasLayer
 
 ## Pantalla de nivel completado: monedas, bonus de bandera y de tiempo, puntaje
 ## del nivel y aviso de record. Permite ir al siguiente nivel, al selector o
-## al menu principal. Si era el ultimo nivel, muestra el final de la aventura.
+## al menu principal. Si era el ultimo nivel, ofrece ver la escena final.
 
 @onready var title: Label = %Title
 @onready var subtitle: Label = %Subtitle
@@ -39,8 +39,8 @@ func show_results(data: Dictionary) -> void:
 	time_value.text = "+%d" % data["time_bonus"]
 	score_value.text = "%06d" % data["score"]
 	record_label.visible = data["record"]
-	next_button.visible = not is_last
+	# En el ultimo nivel el boton principal lleva a la escena final.
 	if is_last:
-		select_button.grab_focus()
-	else:
-		next_button.grab_focus()
+		_next_path = SceneRouter.ENDING
+		next_button.text = "Ver final"
+	next_button.grab_focus()

@@ -18,6 +18,7 @@ const COIN_SCENE: PackedScene = preload("res://scenes/collectibles/coin.tscn")
 const GOAL_SCENE: PackedScene = preload("res://scenes/props/goal.tscn")
 const COMPLETE_SCENE: PackedScene = preload("res://scenes/ui/level_complete.tscn")
 const GAME_OVER_SCENE: PackedScene = preload("res://scenes/ui/game_over.tscn")
+const CARD_SCENE: PackedScene = preload("res://scenes/ui/level_card.tscn")
 
 const SOURCE_ID: int = 0
 const GRASS: Vector2i = Vector2i(0, 0)
@@ -82,6 +83,10 @@ func _ready() -> void:
 	hud.set_time(ceili(time_left))
 	death_zone.body_entered.connect(_on_death_zone_body_entered)
 	player.hurt.connect(_on_player_hurt)
+	if SceneRouter.consume_level_card():
+		var card: CanvasLayer = CARD_SCENE.instantiate()
+		add_child(card)
+		card.present(level_id)
 
 
 func _process(delta: float) -> void:

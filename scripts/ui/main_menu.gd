@@ -47,7 +47,7 @@ func _ready() -> void:
 	options_menu.closed.connect(_on_options_closed)
 	# En la version web no se puede cerrar la pestana desde el juego.
 	quit_button.visible = not OS.has_feature("web")
-	version_label.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.8.0")
+	version_label.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.9.0")
 	MenuHelpers.link_hover_to_focus([play_button, options_button, quit_button])
 	play_button.grab_focus()
 

@@ -34,6 +34,9 @@ func is_open() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if SceneRouter.busy or options_menu.visible or not enabled:
 		return
+	# Si el juego ya esta en pausa por otra cosa (la tarjeta del nivel), no se abre.
+	if get_tree().paused and not is_open():
+		return
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		if is_open():
