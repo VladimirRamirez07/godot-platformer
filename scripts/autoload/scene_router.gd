@@ -8,9 +8,15 @@ signal transition_finished
 
 const MAIN_MENU: String = "res://scenes/ui/main_menu.tscn"
 const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
+const INTRO: String = "res://scenes/cinematics/intro.tscn"
+const ENDING: String = "res://scenes/cinematics/ending.tscn"
 const FADE_TIME: float = 0.3
 
 var busy: bool = false
+## Si es true, el proximo nivel que se cargue muestra su tarjeta de presentacion.
+## Solo se activa al llegar a un nivel con una transicion (no al instanciarlo
+## directamente, como en las pruebas).
+var level_card_pending: bool = false
 var _curtain: ColorRect
 
 
@@ -27,17 +33,46 @@ func _ready() -> void:
 
 
 func go_to(path: String) -> void:
-	_transition(func() -> void: get_tree().change_scene_to_file(path))
+	_transition(func() -> void:
+		level_card_pending = _is_level_path(path)
+		get_tree().change_scene_to_file(path))
 
 
 func reload() -> void:
-	_transition(func() -> void: get_tree().reload_current_scene())
+	_transition(func() -> void:
+		var scene: Node = get_tree().current_scene
+		level_card_pending = scene != null and _is_level_path(scene.scene_file_path)
+		get_tree().reload_current_scene())
 
 
-## Empieza una partida nueva en un nivel (desde el selector).
+## Devuelve true una sola vez si el nivel recien cargado debe mostrar la tarjeta.
+func consume_level_card() -> bool:
+	var pending: bool = level_card_pending
+	level_card_pending = false
+	return pending
+
+
+func _is_level_path(path: String) -> bool:
+	for info in Progress.LEVELS:
+		if info["path"] == path:
+			return true
+	return false
+
+
+## Empieza una partida nueva en un nivel (desde el selector). La primera vez
+## que se empieza por el 1-1 se ve antes la intro.
 func start_level(path: String) -> void:
 	GameState.reset()
-	go_to(path)
+	if path == Progress.LEVELS[0]["path"] and not Progress.intro_seen:
+		Progress.mark_intro_seen()
+		go_to(INTRO)
+	else:
+		go_to(path)
+
+
+func play_intro() -> void:
+	GameState.reset()
+	go_to(INTRO)
 
 
 func to_level_select() -> void:

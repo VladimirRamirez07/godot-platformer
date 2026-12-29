@@ -4,7 +4,7 @@ Juego plataformero 2D estilo Mario Bros desarrollado en Godot 4 (GDScript). Proy
 
 ## Estado del proyecto
 
-En desarrollo. Fases 0 a 8 completadas: movimiento con game feel, 3 niveles con meta y tiempo limite, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art, animaciones, menus, pausa, opciones y progreso guardados, selector de niveles y transiciones.
+En desarrollo. Fases 0 a 9 completadas: movimiento con game feel, 3 niveles con meta y tiempo limite, cinematicas de intro y final con creditos, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art, animaciones, menus, pausa, opciones y progreso guardados, selector de niveles y transiciones.
 
 ## Tecnologias
 
@@ -32,6 +32,7 @@ godot-platformer/
 │   ├── hazards/
 │   ├── levels/
 │   ├── ui/
+│   ├── cinematics/      Cinematicas (base Cutscene, intro y final)
 │   └── autoload/        Estado (GameState), estilos (SkinManager), ajustes (Settings), progreso (Progress) y transiciones (SceneRouter)
 ├── assets/              Recursos
 │   ├── skins/           Estilos visuales (forgegui/, kenney/)
@@ -43,6 +44,12 @@ godot-platformer/
 ├── .github/workflows/   CI: validacion automatica de PRs
 └── addons/              Plugins del editor
 ```
+
+## Historia
+
+En lo alto de la Cumbre, un faro guiaba a los viajeros del valle hasta que una tormenta lo apago. Pip, un pequeno zorro, sale a encenderlo otra vez. La intro se ve la primera vez que se empieza el 1-1 (y se puede repetir desde el selector); al completar el ultimo nivel se desbloquea el final con los creditos. Antes de cada nivel aparece una tarjeta con el mundo, el nombre y las vidas.
+
+Las cinematicas se escriben como secuencias de pasos (`scripts/cinematics/`): franjas de cine, subtitulos letra por letra, cambios de cielo e iluminacion, lluvia, destellos y temblor de camara. Se pueden saltar con Esc o Enter.
 
 ## Niveles
 
@@ -88,6 +95,7 @@ godot --headless --path . --script res://tests/test_skins.gd
 godot --headless --path . --script res://tests/test_menus.gd
 godot --headless --path . --script res://tests/test_levels.gd
 godot --headless --path . --script res://tests/test_progress.gd
+godot --headless --path . --script res://tests/test_cinematics.gd
 ```
 
 ## Como ejecutar
@@ -116,9 +124,11 @@ godot --headless --path . --script res://tests/test_progress.gd
 - Fase 6: Arte y animacion: dos estilos visuales comparables en vivo, animaciones, squash and stretch, polvo y fondo con parallax (completada)
 - Fase 7: Menu principal, pausa, opciones guardadas y transiciones con fundido (completada)
 - Fase 8: Niveles y progresion: meta con bandera, tiempo limite, 3 niveles, selector, progreso y records guardados (completada)
-- Fase 9: Cinematicas (intro, fin de nivel, dialogos)
-- Fase 10: Audio (musica, efectos y mezcla)
-- Fase 11: Exportacion a web y pulido final (README con badges y galeria de GIFs)
+- Fase 9: Cinematicas: intro con la historia, tarjeta de presentacion de cada nivel y final con creditos (completada)
+- Fase 10: Mundos tematicos: sistema de temas, nivel de lava y nivel en el cielo
+- Fase 11: Nivel de agua con nado y nivel final
+- Fase 12: Audio (musica, efectos y mezcla)
+- Fase 13: Exportacion a web y pulido final (README con badges, galeria de GIFs y Releases)
 
 ## Licencia
 

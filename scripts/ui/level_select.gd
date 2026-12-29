@@ -11,6 +11,7 @@ const MUTED: Color = Color(0.55, 0.52, 0.6)
 
 @onready var cards_root: HBoxContainer = %Cards
 @onready var back_button: Button = %BackButton
+@onready var intro_button: Button = %IntroButton
 
 var cards: Array[Button] = []
 
@@ -19,7 +20,8 @@ func _ready() -> void:
 	get_tree().paused = false
 	_build_cards()
 	back_button.pressed.connect(SceneRouter.to_main_menu)
-	MenuHelpers.link_hover_to_focus([back_button])
+	intro_button.pressed.connect(SceneRouter.play_intro)
+	MenuHelpers.link_hover_to_focus([intro_button, back_button])
 	# Enfoca el nivel desbloqueado mas avanzado.
 	cards[clampi(Progress.unlocked - 1, 0, cards.size() - 1)].grab_focus()
 

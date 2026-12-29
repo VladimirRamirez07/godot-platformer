@@ -137,6 +137,10 @@ func _test_saved_progress() -> void:
 
 
 func _test_next_level() -> void:
+	# Al llegar con transicion se ve la tarjeta del nivel; se espera a que termine.
+	if current_scene.get_node_or_null("LevelCard") != null or paused:
+		_frames = 0
+		return
 	if _frames == 1:
 		var scene: Node = current_scene
 		var ok: bool = scene != null and scene.scene_file_path == LEVEL_2 and not paused
@@ -158,7 +162,7 @@ func _test_restart_level() -> void:
 		var pause_menu: Node = _level.get_node("PauseMenu")
 		pause_menu.pause()
 		pause_menu.get_node("%RestartButton").pressed.emit()
-	elif _frames > 5 and not _router.busy:
+	elif _frames > 5 and not _router.busy and not paused:
 		var scene: Node = current_scene
 		if scene.scene_file_path == LEVEL_2 and scene != _level and _game_state.score == _mark["start_score"] and _game_state.lives == _mark["run_lives"]:
 			print("OK: Reiniciar nivel vuelve al puntaje y las vidas con que se entro al nivel")

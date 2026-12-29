@@ -18,6 +18,8 @@ var save_enabled: bool = true
 var unlocked: int = 1
 ## id del nivel -> {"score": int, "coins": int, "time": int}
 var best: Dictionary = {}
+## La intro se muestra automaticamente solo la primera vez.
+var intro_seen: bool = false
 
 
 func _ready() -> void:
@@ -71,9 +73,17 @@ func record_completion(level_id: String, score: int, coins: int, time_left: int)
 	return is_record
 
 
+func mark_intro_seen() -> void:
+	if intro_seen:
+		return
+	intro_seen = true
+	_save()
+
+
 func reset_progress() -> void:
 	unlocked = 1
 	best = {}
+	intro_seen = false
 	_save()
 	changed.emit()
 
@@ -85,6 +95,7 @@ func _load() -> void:
 	unlocked = clampi(int(cfg.get_value("progress", "unlocked", 1)), 1, LEVELS.size())
 	var saved: Variant = cfg.get_value("progress", "best", {})
 	best = saved if saved is Dictionary else {}
+	intro_seen = bool(cfg.get_value("progress", "intro_seen", false))
 
 
 func _save() -> void:
@@ -93,4 +104,5 @@ func _save() -> void:
 	var cfg: ConfigFile = ConfigFile.new()
 	cfg.set_value("progress", "unlocked", unlocked)
 	cfg.set_value("progress", "best", best)
+	cfg.set_value("progress", "intro_seen", intro_seen)
 	cfg.save(path)
