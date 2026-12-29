@@ -3,13 +3,14 @@ extends SceneTree
 ## Pruebas automatizadas de coleccionables y vidas (se ejecutan en CI).
 ## Uso: godot --headless --path . --script res://tests/test_collectibles.gd
 ##
-## 1. El nivel arranca con 0 monedas, 3 vidas y 25 monedas colocadas.
+## 1. El nivel arranca con 0 monedas, 3 vidas y 27 monedas colocadas.
 ## 2. Tocar monedas las suma al contador y desaparecen del nivel.
 ## 3. Caer al vacio resta una vida y el jugador reaparece.
-## 4. Caer con la ultima vida reinicia el nivel y el estado (game over).
+## 4. Caer con la ultima vida muestra el game over y pausa el juego;
+##    "Reintentar" reinicia el nivel, las vidas y las monedas.
 
 const LEVEL_PATH: String = "res://scenes/levels/level_01.tscn"
-const EXPECTED_COINS: int = 25
+const EXPECTED_COINS: int = 27
 
 var _game_state: Node
 var _level: Node
@@ -21,6 +22,7 @@ var _failures: Array[String] = []
 
 func _initialize() -> void:
 	root.get_node("Settings").save_enabled = false
+	root.get_node("Progress").save_enabled = false
 	_game_state = root.get_node_or_null("GameState")
 	if _game_state == null:
 		_fail("no se encontro el autoload GameState")
@@ -91,12 +93,19 @@ func _test_game_over() -> void:
 	if _frames == 1:
 		_game_state.lives = 1
 		_place_player(Vector2(448, 300))
+	elif _frames == 60:
+		var screen: Node = _level.get_node_or_null("GameOver")
+		if screen != null and paused and _level.state == _level.State.GAME_OVER:
+			print("OK: sin vidas aparece la pantalla de game over y el juego se pausa")
+			screen.get_node("%RetryButton").pressed.emit()
+		else:
+			_fail("game over: pantalla=%s, pausado=%s" % [screen != null, paused])
 	elif _frames == 150:
 		# El reinicio usa un fundido (SceneRouter), por eso se espera mas.
 		var reloaded: bool = not is_instance_valid(_level) and current_scene != null
 		var coins_back: int = current_scene.get_node("Coins").get_child_count() if reloaded else -1
 		if reloaded and _game_state.lives == 3 and _game_state.coins == 0 and coins_back == EXPECTED_COINS:
-			print("OK: game over reinicia el nivel, las vidas y las monedas")
+			print("OK: Reintentar reinicia el nivel, las vidas y las monedas")
 		else:
 			_fail("game over: recargado=%s, vidas=%d, monedas=%d, monedas en nivel=%d" % [reloaded, _game_state.lives, _game_state.coins, coins_back])
 		_finish()

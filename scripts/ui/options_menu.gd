@@ -1,7 +1,7 @@
 extends Control
 
 ## Panel de opciones reutilizable (menu principal y pausa): estilo visual,
-## pantalla completa y volumen. Los cambios se aplican y guardan al momento
+## pantalla completa, volumen y borrar el progreso (pide confirmar). Los cambios se aplican y guardan al momento
 ## (autoload Settings). Esc o "Volver" lo cierran.
 
 signal closed
@@ -11,6 +11,13 @@ signal closed
 @onready var volume_slider: HSlider = %VolumeSlider
 @onready var volume_value: Label = %VolumeValue
 @onready var back_button: Button = %BackButton
+@onready var erase_button: Button = %EraseButton
+
+const ERASE_TEXT: String = "Borrar progreso"
+const ERASE_CONFIRM_TEXT: String = "¿Seguro? Otra vez"
+const ERASED_TEXT: String = "Progreso borrado"
+
+var _erase_armed: bool = false
 
 
 func _ready() -> void:
@@ -21,11 +28,14 @@ func _ready() -> void:
 	fullscreen_check.toggled.connect(func(on: bool) -> void: Settings.set_fullscreen(on))
 	volume_slider.value_changed.connect(func(value: float) -> void: Settings.set_volume(value / 100.0))
 	back_button.pressed.connect(close)
+	erase_button.pressed.connect(_on_erase_pressed)
+	erase_button.focus_exited.connect(_disarm_erase)
 	Settings.changed.connect(_refresh)
-	MenuHelpers.link_hover_to_focus([skin_button, fullscreen_check, volume_slider, back_button])
+	MenuHelpers.link_hover_to_focus([skin_button, fullscreen_check, volume_slider, erase_button, back_button])
 
 
 func open() -> void:
+	_disarm_erase()
 	_refresh()
 	show()
 	skin_button.grab_focus()
@@ -59,3 +69,19 @@ func _refresh() -> void:
 	fullscreen_check.set_pressed_no_signal(Settings.fullscreen)
 	volume_slider.set_value_no_signal(roundf(Settings.volume * 100.0))
 	volume_value.text = "%d%%" % roundi(Settings.volume * 100.0)
+
+
+## El primer clic pide confirmar; el segundo borra el progreso guardado.
+func _on_erase_pressed() -> void:
+	if not _erase_armed:
+		_erase_armed = true
+		erase_button.text = ERASE_CONFIRM_TEXT
+		return
+	Progress.reset_progress()
+	_erase_armed = false
+	erase_button.text = ERASED_TEXT
+
+
+func _disarm_erase() -> void:
+	_erase_armed = false
+	erase_button.text = ERASE_TEXT

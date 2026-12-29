@@ -7,7 +7,7 @@ extends CanvasLayer
 signal transition_finished
 
 const MAIN_MENU: String = "res://scenes/ui/main_menu.tscn"
-const FIRST_LEVEL: String = "res://scenes/levels/level_01.tscn"
+const LEVEL_SELECT: String = "res://scenes/ui/level_select.tscn"
 const FADE_TIME: float = 0.3
 
 var busy: bool = false
@@ -34,9 +34,14 @@ func reload() -> void:
 	_transition(func() -> void: get_tree().reload_current_scene())
 
 
-func start_game() -> void:
+## Empieza una partida nueva en un nivel (desde el selector).
+func start_level(path: String) -> void:
 	GameState.reset()
-	go_to(FIRST_LEVEL)
+	go_to(path)
+
+
+func to_level_select() -> void:
+	go_to(LEVEL_SELECT)
 
 
 func to_main_menu() -> void:

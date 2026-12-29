@@ -12,6 +12,9 @@ extends CanvasLayer
 @onready var menu_button: Button = %MenuButton
 @onready var options_menu: Control = $Root/OptionsMenu
 
+## El nivel lo apaga al terminar (meta o game over) para que Esc no abra la pausa.
+var enabled: bool = true
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -29,7 +32,7 @@ func is_open() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if SceneRouter.busy or options_menu.visible:
+	if SceneRouter.busy or options_menu.visible or not enabled:
 		return
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
@@ -40,7 +43,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func pause() -> void:
-	if is_open():
+	if is_open() or not enabled:
 		return
 	get_tree().paused = true
 	root_control.show()
@@ -57,7 +60,8 @@ func resume() -> void:
 
 
 func _on_restart() -> void:
-	GameState.reset()
+	# Vuelve al puntaje, monedas y vidas con que se entro al nivel.
+	GameState.restore_level_start()
 	SceneRouter.reload()
 
 

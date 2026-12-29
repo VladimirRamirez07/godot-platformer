@@ -7,12 +7,14 @@ extends SceneTree
 ##    un borde al otro de la pantalla, da media vuelta y salta.
 ## 2. Opciones cambia el estilo en vivo, el volumen y la pantalla completa, y
 ##    los ajustes se guardan y se vuelven a leer del archivo.
-## 3. "Jugar" lleva al nivel 1 con un fundido y la partida reiniciada.
+## 3. "Jugar" lleva al selector de niveles y elegir el 1-1 abre el nivel con
+##    un fundido y la partida reiniciada.
 ## 4. Esc pausa el nivel (el jugador no se mueve) y "Continuar" lo reanuda.
 ## 5. "Menu principal" desde la pausa vuelve al menu y quita la pausa.
 
 const MENU_PATH: String = "res://scenes/ui/main_menu.tscn"
 const LEVEL_PATH: String = "res://scenes/levels/level_01.tscn"
+const SELECT_PATH: String = "res://scenes/ui/level_select.tscn"
 const TEST_SETTINGS: String = "user://test_settings.cfg"
 
 var _settings: Node
@@ -30,6 +32,7 @@ var _hero_max_x: float = -INF
 var _hero_turned: bool = false
 var _hero_jumped: bool = false
 var _elapsed: float = 0.0
+var _card_pressed_at: int = -1
 var _hero_checked: bool = false
 
 
@@ -38,6 +41,8 @@ func _initialize() -> void:
 	_skins = root.get_node("SkinManager")
 	_router = root.get_node("SceneRouter")
 	_game_state = root.get_node("GameState")
+	root.get_node("Progress").unlocked = 1
+	root.get_node("Progress").best = {}
 	_settings.path = TEST_SETTINGS
 	_settings.save_enabled = true
 	_settings.set_skin(_skins.DEFAULT_SKIN)
@@ -130,11 +135,21 @@ func _test_play() -> void:
 	elif _frames == 10:
 		if not _router.busy:
 			_fail("Jugar no inicio la transicion")
-	elif _frames == 90:
+	elif _frames >= 40 and _card_pressed_at == -1 and not _router.busy:
+		_card_pressed_at = _frames
+		var select: Node = current_scene
+		var in_select: bool = select != null and select.scene_file_path == SELECT_PATH
+		var card: Button = select.get_node_or_null("UI/Root/Cards/Card1") if in_select else null
+		if in_select and card != null and card.has_focus():
+			print("OK: Jugar abre el selector de niveles con el 1-1 enfocado")
+			card.pressed.emit()
+		else:
+			_fail("selector: abierto=%s, tarjeta enfocada=%s" % [in_select, card != null and card.has_focus()])
+	elif _card_pressed_at != -1 and _frames == _card_pressed_at + 90:
 		var scene: Node = current_scene
 		var in_level: bool = scene != null and scene.scene_file_path == LEVEL_PATH
 		if in_level and not _router.busy and _game_state.lives == 3 and _game_state.coins == 0:
-			print("OK: Jugar lleva al nivel 1 con un fundido y la partida reiniciada")
+			print("OK: elegir el 1-1 abre el nivel con un fundido y la partida reiniciada")
 		else:
 			_fail("jugar: en nivel=%s, transicion=%s, vidas=%d" % [in_level, _router.busy, _game_state.lives])
 		_next_step()

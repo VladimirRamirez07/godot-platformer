@@ -4,7 +4,7 @@ Juego plataformero 2D estilo Mario Bros desarrollado en Godot 4 (GDScript). Proy
 
 ## Estado del proyecto
 
-En desarrollo. Fases 0 a 7 completadas: movimiento con game feel, nivel con tiles y camara, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art, animaciones, menu principal, pausa, opciones guardadas y transiciones.
+En desarrollo. Fases 0 a 8 completadas: movimiento con game feel, 3 niveles con meta y tiempo limite, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art, animaciones, menus, pausa, opciones y progreso guardados, selector de niveles y transiciones.
 
 ## Tecnologias
 
@@ -32,7 +32,7 @@ godot-platformer/
 │   ├── hazards/
 │   ├── levels/
 │   ├── ui/
-│   └── autoload/        Estado (GameState), estilos (SkinManager), ajustes (Settings) y transiciones (SceneRouter)
+│   └── autoload/        Estado (GameState), estilos (SkinManager), ajustes (Settings), progreso (Progress) y transiciones (SceneRouter)
 ├── assets/              Recursos
 │   ├── skins/           Estilos visuales (forgegui/, kenney/)
 │   ├── backgrounds/     Capas del fondo con parallax
@@ -43,6 +43,18 @@ godot-platformer/
 ├── .github/workflows/   CI: validacion automatica de PRs
 └── addons/              Plugins del editor
 ```
+
+## Niveles
+
+| Nivel | Nombre | Que lo hace distinto |
+|---|---|---|
+| 1-1 | Pradera | Escalera de plataformas, primer hueco ancho con plataforma movil |
+| 1-2 | Colinas | Piramides de bloques, torre que se sube con una plataforma vertical, puente que se desmorona |
+| 1-3 | Cumbre | Precipicios largos que se cruzan saltando de plataforma en plataforma, enemigos en las alturas |
+
+Cada nivel se define con datos editables desde el inspector de Godot (huecos, plataformas, bloques, monedas y meta) en `scripts/levels/level.gd`; los obstaculos y enemigos son nodos de la escena. Al llegar a la bandera se gana un bonus segun la altura y el tiempo sobrante se convierte en puntos. El progreso (niveles desbloqueados y records) se guarda en `user://progress.cfg`.
+
+La prueba `test_levels.gd` arma un grafo de superficies con la fisica real del jugador y comprueba que en todos los niveles la meta y cada moneda se pueden alcanzar, ademas de las reglas de ubicacion justa de pinchos y enemigos.
 
 ## Arte y estilos visuales
 
@@ -74,6 +86,8 @@ godot --headless --path . --script res://tests/test_hazards.gd
 godot --headless --path . --script res://tests/test_enemies.gd
 godot --headless --path . --script res://tests/test_skins.gd
 godot --headless --path . --script res://tests/test_menus.gd
+godot --headless --path . --script res://tests/test_levels.gd
+godot --headless --path . --script res://tests/test_progress.gd
 ```
 
 ## Como ejecutar
@@ -101,7 +115,7 @@ godot --headless --path . --script res://tests/test_menus.gd
 - Fase 5: Enemigos con maquina de estados, stomp con rebote y puntaje (completada)
 - Fase 6: Arte y animacion: dos estilos visuales comparables en vivo, animaciones, squash and stretch, polvo y fondo con parallax (completada)
 - Fase 7: Menu principal, pausa, opciones guardadas y transiciones con fundido (completada)
-- Fase 8: Niveles y progresion (meta, 3 niveles, selector, guardado)
+- Fase 8: Niveles y progresion: meta con bandera, tiempo limite, 3 niveles, selector, progreso y records guardados (completada)
 - Fase 9: Cinematicas (intro, fin de nivel, dialogos)
 - Fase 10: Audio (musica, efectos y mezcla)
 - Fase 11: Exportacion a web y pulido final (README con badges y galeria de GIFs)

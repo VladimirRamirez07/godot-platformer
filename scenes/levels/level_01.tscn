@@ -17,6 +17,15 @@ size = Vector2(2400, 200)
 
 [node name="Level01" type="Node2D"]
 script = ExtResource("1_level")
+level_id = "1-1"
+level_tiles_wide = 132
+time_limit = 300
+gaps = Array[Vector2i]([Vector2i(26, 29), Vector2i(58, 65)])
+platforms = Array[Vector3i]([Vector3i(10, 3, 3), Vector3i(16, 6, 3), Vector3i(21, 9, 4), Vector3i(38, 3, 4), Vector3i(70, 3, 4), Vector3i(90, 3, 5)])
+blocks = Array[Vector3i]([Vector3i(120, 1, 1), Vector3i(121, 2, 1), Vector3i(122, 3, 1), Vector3i(123, 4, 1)])
+coin_spots = Array[Vector2i]([Vector2i(7, 1), Vector2i(8, 1), Vector2i(9, 1), Vector2i(11, 4), Vector2i(17, 7), Vector2i(22, 10), Vector2i(23, 10), Vector2i(24, 10), Vector2i(27, 3), Vector2i(28, 3), Vector2i(39, 4), Vector2i(40, 4), Vector2i(47, 4), Vector2i(59, 3), Vector2i(60, 3), Vector2i(71, 4), Vector2i(72, 4), Vector2i(80, 1), Vector2i(81, 1), Vector2i(82, 1), Vector2i(92, 4), Vector2i(93, 4), Vector2i(99, 7), Vector2i(110, 1), Vector2i(111, 1), Vector2i(122, 5), Vector2i(123, 6)])
+bush_columns = Array[int]([3, 14, 33, 44, 52, 68, 79, 96, 116, 126])
+goal_column = 128
 
 [node name="Background" type="Node2D" parent="."]
 
