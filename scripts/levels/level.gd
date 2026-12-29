@@ -1,7 +1,7 @@
 extends Node2D
 
-## Construye el nivel con tiles por codigo, configura los limites de la
-## camara segun el tamano del nivel y reaparece al jugador si cae al vacio.
+## Construye el nivel con tiles por codigo, coloca las monedas, configura los
+## limites de la camara y maneja las vidas cuando el jugador cae al vacio.
 
 @export var tile_size: int = 16
 @export var level_tiles_wide: int = 120
@@ -11,6 +11,9 @@ extends Node2D
 @onready var player: CharacterBody2D = $Player
 @onready var spawn_point: Marker2D = $SpawnPoint
 @onready var death_zone: Area2D = $DeathZone
+@onready var coins_root: Node2D = $Coins
+
+const COIN_SCENE: PackedScene = preload("res://scenes/collectibles/coin.tscn")
 
 const SOURCE_ID: int = 0
 const GRASS: Vector2i = Vector2i(0, 0)
@@ -21,6 +24,7 @@ const PLATFORM: Vector2i = Vector2i(3, 0)
 
 func _ready() -> void:
 	_build_level()
+	_spawn_coins()
 	_reset_player()
 	_setup_camera_limits()
 	death_zone.body_entered.connect(_on_death_zone_body_entered)
@@ -60,6 +64,34 @@ func _platform(start_x: int, y: int, length: int) -> void:
 		terrain.set_cell(Vector2i(start_x + i, y), SOURCE_ID, PLATFORM)
 
 
+func _spawn_coins() -> void:
+	# Posiciones en tiles (columna, fila). Las de las plataformas quedan justo
+	# encima de ellas; las de los huecos forman un arco que se toma al saltar.
+	var g: int = ground_row
+	var spots: Array[Vector2i] = [
+		# Suelo inicial (separadas del punto de inicio para no tomarlas al reaparecer)
+		Vector2i(7, g - 1), Vector2i(8, g - 1), Vector2i(9, g - 1),
+		# Escalera hacia la zona alta (recompensa)
+		Vector2i(11, g - 4), Vector2i(17, g - 7),
+		Vector2i(22, g - 10), Vector2i(23, g - 10), Vector2i(24, g - 10),
+		# Arco sobre el primer hueco
+		Vector2i(27, g - 3), Vector2i(28, g - 3),
+		# Plataformas del medio
+		Vector2i(39, g - 4), Vector2i(40, g - 4), Vector2i(47, g - 4),
+		# Arco sobre el segundo hueco
+		Vector2i(59, g - 3), Vector2i(60, g - 3),
+		Vector2i(71, g - 4), Vector2i(72, g - 4),
+		Vector2i(80, g - 1), Vector2i(81, g - 1), Vector2i(82, g - 1),
+		Vector2i(92, g - 4), Vector2i(93, g - 4), Vector2i(99, g - 7),
+		Vector2i(110, g - 1), Vector2i(111, g - 1),
+	]
+	var half: float = tile_size / 2.0
+	for spot in spots:
+		var coin: Node2D = COIN_SCENE.instantiate()
+		coin.position = Vector2(spot.x * tile_size + half, spot.y * tile_size + half)
+		coins_root.add_child(coin)
+
+
 func _setup_camera_limits() -> void:
 	var camera: Camera2D = player.get_node_or_null("Camera2D")
 	if camera == null:
@@ -76,5 +108,12 @@ func _reset_player() -> void:
 
 
 func _on_death_zone_body_entered(body: Node2D) -> void:
-	if body == player:
+	if body != player:
+		return
+	GameState.lose_life()
+	if GameState.is_game_over():
+		# Sin vidas: se reinicia el estado y el nivel completo.
+		GameState.reset()
+		get_tree().call_deferred("reload_current_scene")
+	else:
 		_reset_player()

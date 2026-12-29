@@ -42,4 +42,11 @@ jobs:
 
       - name: Pruebas de jugabilidad
         run: |
-          timeout 120 "$RUNNER_TEMP/godot" --headless --path . --script res://tests/test_level_01.gd 2>&1 | tee tests.log
+          status=0
+          for test in tests/test_*.gd; do
+            echo "=== $test ==="
+            if ! timeout 120 "$RUNNER_TEMP/godot" --headless --path . --script "res://$test"; then
+              status=1
+            fi
+          done
+          exit $status

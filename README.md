@@ -4,7 +4,7 @@ Juego plataformero 2D estilo Mario Bros desarrollado en Godot 4 (GDScript). Proy
 
 ## Estado del proyecto
 
-En desarrollo. Fase 0 (scaffold) completada.
+En desarrollo. Fases 0 a 3 completadas: movimiento con game feel, nivel con tiles y camara, monedas, vidas y HUD.
 
 ## Tecnologias
 
@@ -22,11 +22,15 @@ godot-platformer/
 │   ├── player/          Escena del jugador
 │   ├── levels/          Niveles
 │   ├── enemies/         Enemigos
-│   └── ui/              Interfaz de usuario
+│   ├── collectibles/    Monedas y objetos
+│   └── ui/              Interfaz de usuario (HUD)
 ├── scripts/             Codigo GDScript
 │   ├── player/
 │   ├── enemies/
-│   └── autoload/        Singletons globales
+│   ├── collectibles/
+│   ├── levels/
+│   ├── ui/
+│   └── autoload/        Estado global (GameState)
 ├── assets/              Recursos
 │   ├── sprites/
 │   ├── audio/
@@ -43,12 +47,13 @@ Cada Pull Request se valida automaticamente con GitHub Actions:
 
 - Importa el proyecto con Godot 4.8 en modo headless.
 - Ejecuta la escena principal y falla si aparece cualquier error.
-- Corre las pruebas de jugabilidad (`tests/`): que el jugador pueda pasar por debajo de las plataformas, subirse a ellas y reaparecer al caer.
+- Corre todas las pruebas de jugabilidad (`tests/test_*.gd`): pasar por debajo de las plataformas, subirse a ellas, reaparecer al caer, recoger monedas, perder vidas y game over.
 
 Para correr las pruebas localmente:
 
 ```
 godot --headless --path . --script res://tests/test_level_01.gd
+godot --headless --path . --script res://tests/test_collectibles.gd
 ```
 
 ## Como ejecutar
@@ -66,11 +71,13 @@ godot --headless --path . --script res://tests/test_level_01.gd
 ## Hoja de ruta
 
 - Fase 0: Scaffold y estructura base (completada)
-- Fase 1: Movimiento del jugador (correr y saltar con game feel)
-- Fase 2: Colisiones, bloques y recoleccion de monedas
-- Fase 3: Enemigos y maquina de estados
-- Fase 4: Nivel jugable completo con meta
-- Fase 5: Exportacion a web, sonido y pulido (README con badges y galeria de GIFs)
+- Fase 1: Movimiento del jugador con game feel (completada)
+- Fase 2: Mundo con tiles, camara y respawn (completada)
+- Fase 3: Monedas, vidas y HUD (completada)
+- Fase 4: Enemigos y maquina de estados
+- Fase 5: Flujo de juego (menu, meta, pausa, game over)
+- Fase 6: Audio, animaciones y arte final
+- Fase 7: Exportacion a web y pulido (README con badges y galeria de GIFs)
 
 ## Licencia
 
