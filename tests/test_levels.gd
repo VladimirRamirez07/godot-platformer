@@ -8,7 +8,9 @@ extends SceneTree
 ##    plataformas, bloques, plataformas moviles y que se desmoronan) y se une
 ##    cada par de superficies si el salto real del jugador (con su velocidad,
 ##    fuerza de salto y gravedad, y un margen de seguridad) llega de una a otra
-##    sin atravesar bloques solidos mas altos que el camino.
+##    sin atravesar bloques solidos mas altos que el camino. En las pozas el
+##    agua conecta la superficie con el fondo (se nada), y desde el agua se
+##    sale con un salto mas debil.
 ##    Desde el punto de inicio tienen que poder alcanzarse la meta y TODAS las
 ##    monedas.
 ## 2. Pinchos justos: suelo para tomar impulso antes y para aterrizar despues,
@@ -31,6 +33,9 @@ const SPAWN_CLEARANCE_TILES: int = 6
 const GAP_RUN_UP_TILES: int = 4
 const GAP_LANDING_TILES: int = 5
 const PLATFORM_ATLAS: Vector2i = Vector2i(3, 0)
+## Desde el agua: cuanto se puede subir y cuantos tiles se avanza al salir.
+const WATER_EXIT_RISE_TILES: int = 2
+const WATER_EXIT_GAP_TILES: int = 3
 
 var _failures: Array[String] = []
 var _index: int = 0
@@ -103,14 +108,15 @@ func _build_segments() -> Array[Dictionary]:
 	var spikes: Dictionary = _spike_columns()
 	var segments: Array[Dictionary] = []
 	var g: int = _level.ground_row
+	var depth: int = _level.max_pool_depth()
 	_column_top.clear()
 	for x in range(_level.level_tiles_wide):
-		for row in range(g - 14, g + 3):
+		for row in range(g - 14, g + 3 + depth):
 			var cell: int = terrain.get_cell_source_id(Vector2i(x, row))
 			if cell != -1 and terrain.get_cell_atlas_coords(Vector2i(x, row)) != PLATFORM_ATLAS:
 				_column_top[x] = row
 				break
-	for row in range(g - 14, g + 1):
+	for row in range(g - 14, g + 1 + depth):
 		var open: Dictionary = {}
 		for x in range(-1, _level.level_tiles_wide + 1):
 			var standable: bool = x >= 0 and x < _level.level_tiles_wide \
@@ -118,15 +124,22 @@ func _build_segments() -> Array[Dictionary]:
 				and terrain.get_cell_source_id(Vector2i(x, row - 1)) == -1 \
 				and not (row == g and spikes.has(x))
 			if standable and open.is_empty():
-				open = {"row": row, "x0": x, "x1": x, "group": -1}
+				open = {"row": row, "x0": x, "x1": x, "group": -1, "water": false}
 			elif standable:
 				open["x1"] = x
 			elif not open.is_empty():
 				segments.append(open)
 				open = {}
+	# Pozas: la superficie del agua es una "superficie" mas, unida al fondo.
+	var group: int = 0
+	for pool in _level.pools:
+		group += 1
+		for seg in segments:
+			if seg["row"] > g and seg["x0"] >= pool.x and seg["x1"] <= pool.y:
+				seg["group"] = group
+		segments.append({"row": g, "x0": pool.x, "x1": pool.y, "group": group, "water": true, "pool": pool})
 	# Plataformas moviles (muestras a lo largo del recorrido, unidas entre si)
 	# y plataformas que se desmoronan.
-	var group: int = 0
 	for hazard in _level.get_node("Hazards").get_children():
 		if hazard.name.begins_with("MovingPlatform"):
 			group += 1
@@ -140,7 +153,7 @@ func _build_segments() -> Array[Dictionary]:
 func _platform_segment(hazard: Node2D, pos: Vector2, group: int) -> Dictionary:
 	var half: float = hazard.width_tiles * TILE / 2.0
 	var x0: int = int(floor((pos.x - half) / TILE))
-	return {"row": int(round((pos.y - 4.0) / TILE)), "x0": x0, "x1": x0 + hazard.width_tiles - 1, "group": group}
+	return {"row": int(round((pos.y - 4.0) / TILE)), "x0": x0, "x1": x0 + hazard.width_tiles - 1, "group": group, "water": false}
 
 
 ## Distancia horizontal maxima (en tiles libres entre bordes) para un salto que
@@ -160,6 +173,9 @@ func _can_reach(a: Dictionary, b: Dictionary) -> bool:
 		return true
 	var gap: int = maxi(b["x0"] - a["x1"] - 1, a["x0"] - b["x1"] - 1)
 	var limit: int = _max_gap_tiles(a["row"] - b["row"])
+	if a["water"]:
+		# Saliendo del agua el salto es mas corto.
+		limit = WATER_EXIT_GAP_TILES if a["row"] - b["row"] <= WATER_EXIT_RISE_TILES else -1
 	if limit < 0 or gap > limit:
 		return false
 	# Un bloque solido en medio, mas alto que la menor de las dos superficies,
@@ -212,7 +228,14 @@ func _check_coins(id: String, segments: Array[Dictionary], reached: Array[int]) 
 	for spot in _level.coin_spots:
 		var row: int = _level.ground_row - spot.y
 		var ok: bool = false
+		# Monedas bajo el agua: basta con llegar a la poza (se nada hasta ellas).
 		for i in reached:
+			var w: Dictionary = segments[i]
+			if w["water"] and spot.x >= w["pool"].x and spot.x <= w["pool"].y and row >= _level.ground_row and row < _level.ground_row + w["pool"].z:
+				ok = true
+		for i in reached:
+			if ok:
+				break
 			var s: Dictionary = segments[i]
 			var height: int = s["row"] - row
 			if height >= 1 and height <= COIN_REACH_TILES and spot.x >= s["x0"] - COIN_SIDE_TILES and spot.x <= s["x1"] + COIN_SIDE_TILES:

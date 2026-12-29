@@ -7,7 +7,9 @@ Genera en assets/enemies/:
   spiky.png    erizo con puas, 2 cuadros de 16x16 caminando
   flyer.png    murcielago, 2 cuadros de 16x16 aleteando
   fireball.png bola de fuego, 2 cuadros de 12x12
-y en assets/props/ lava_0.png, lava_1.png y lava_2.png (16x16, superficie ondulada).
+  fish.png     pez espinoso, 2 cuadros de 16x12 nadando
+y en assets/props/ lava_0..2.png (16x16, lava ondulada) y water_0..2.png
+(16x6, superficie del agua).
 Requiere Pillow.
 """
 import sys
@@ -28,6 +30,8 @@ PALETTE = {
     "v": (126, 82, 168, 255), "V": (82, 52, 118, 255), "l": (176, 136, 214, 255), "r": (232, 72, 72, 255),
     # fuego
     "y": (255, 236, 140, 255), "o": (255, 160, 48, 255), "f": (232, 72, 36, 255),
+    # pez
+    "c": (240, 120, 92, 255), "C": (190, 72, 70, 255), "e": (255, 196, 150, 255), "t": (252, 214, 96, 255),
 }
 
 HOPPER = [
@@ -78,6 +82,19 @@ FLYER = [
         "......XvvX......", ".....XvWKvX.....", "....XvvvvvvX....", "...XvVvrrvVvX...",
         "..XvVVvvvvVVvX..", ".XvlVXVVVVXVlvX.", "XvlX..XXXX..XlvX", "XlX..........XlX",
         "XX............XX", "X..............X", "................", "................",
+    ],
+]
+
+FISH = [
+    [
+        "................", "......XXXX......", "....XXttttXX..X.", "...XccccccccXXtX",
+        "..XcceeccWKccXtX", ".XcceeeccWKcccXX", ".XcCeeecccccccX.", "..XCCcccccccXXtX",
+        "...XCCCCCCCXXttX", "....XXXXXXX..XX.", "................", "................",
+    ],
+    [
+        "................", "......XXXX......", "....XXttttXX....", "...XccccccccX.X.",
+        "..XcceeccWKccXtX", ".XcceeecWKccXttX", ".XcCeeeccccccXtX", "..XCCcccccccX.X.",
+        "...XCCCCCCCXX...", "....XXXXXXX.....", "................", "................",
     ],
 ]
 
@@ -136,6 +153,27 @@ def lava_frames():
     return frames
 
 
+def water_frames():
+    """Superficie del agua de 16x6: cresta clara ondulada y agua debajo."""
+    import math
+    frames = []
+    for f in range(3):
+        img = Image.new("RGBA", (16, 6), (0, 0, 0, 0))
+        px = img.load()
+        for x in range(16):
+            top = 1 + round(math.sin((x + f * 5) * math.tau / 16))
+            for y in range(top, 6):
+                if y == top:
+                    c = (224, 246, 255, 235)
+                elif y == top + 1:
+                    c = (120, 196, 240, 200)
+                else:
+                    c = (64, 140, 214, 150)
+                px[x, y] = c
+        frames.append(img)
+    return frames
+
+
 def main():
     assets = Path(sys.argv[1] if len(sys.argv) > 1 else "assets")
     (assets / "enemies").mkdir(parents=True, exist_ok=True)
@@ -143,6 +181,9 @@ def main():
     sheet(SPIKY, 16, 16).save(assets / "enemies" / "spiky.png")
     sheet(FLYER, 16, 16).save(assets / "enemies" / "flyer.png")
     sheet(FIREBALL, 12, 12).save(assets / "enemies" / "fireball.png")
+    sheet(FISH, 16, 12).save(assets / "enemies" / "fish.png")
+    for i, frame in enumerate(water_frames()):
+        frame.save(assets / "props" / f"water_{i}.png")
     for i, frame in enumerate(lava_frames()):
         frame.save(assets / "props" / f"lava_{i}.png")
     print("enemigos y lava generados")

@@ -37,6 +37,15 @@ signal hurt
 @export var knockback_lock_time: float = 0.25
 @export var blink_interval: float = 0.08
 
+@export_group("Nado")
+@export var swim_gravity: float = 320.0
+@export var swim_max_fall: float = 90.0
+@export var swim_speed: float = 110.0
+@export var swim_stroke: float = -175.0
+## Salto para salir del agua cuando se esta cerca de la superficie.
+@export var swim_exit_jump: float = -340.0
+@export var swim_stroke_cooldown: float = 0.18
+
 @export_group("Visual")
 @export var jump_stretch: Vector2 = Vector2(0.8, 1.2)
 @export var land_squash: Vector2 = Vector2(1.25, 0.75)
@@ -56,10 +65,40 @@ var _squash_tween: Tween
 ## Con false el jugador ignora el teclado (al llegar a la meta) y no recibe dano.
 var controls_enabled: bool = true
 
+## Zonas de agua en las que esta el jugador y la altura de su superficie.
+var _water_zones: int = 0
+var _water_surface_y: float = 0.0
+var _stroke_timer: float = 0.0
+var _bubbles: CPUParticles2D
+
 
 func _ready() -> void:
 	_apply_skin()
 	SkinManager.skin_changed.connect(_on_skin_changed)
+	_bubbles = _build_bubbles()
+
+
+## Las zonas de agua avisan al entrar y al salir.
+func enter_water(surface_y: float) -> void:
+	_water_zones += 1
+	_water_surface_y = surface_y
+	# Al caer al agua se frena de golpe.
+	velocity.y = minf(velocity.y, swim_max_fall * 1.5)
+	_bubbles.emitting = true
+
+
+func exit_water() -> void:
+	_water_zones = maxi(_water_zones - 1, 0)
+	if _water_zones == 0:
+		_bubbles.emitting = false
+
+
+func is_swimming() -> bool:
+	return _water_zones > 0
+
+
+func _near_surface() -> bool:
+	return global_position.y < _water_surface_y + 14.0
 
 
 func is_invulnerable() -> bool:
@@ -72,8 +111,11 @@ func _physics_process(delta: float) -> void:
 	if not controls_enabled:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 	elif _knockback_timer <= 0.0:
-		_handle_jump()
-		_handle_horizontal(delta)
+		if is_swimming():
+			_handle_swim(delta)
+		else:
+			_handle_jump()
+			_handle_horizontal(delta)
 	move_and_slide()
 	_update_visuals()
 
@@ -117,6 +159,7 @@ func reset_state() -> void:
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
 	controls_enabled = true
+	_stroke_timer = 0.0
 	modulate.a = 1.0
 
 
@@ -141,6 +184,10 @@ func _update_timers(delta: float) -> void:
 
 
 func _apply_gravity(delta: float) -> void:
+	if is_swimming():
+		# En el agua se flota: poca gravedad y caida lenta.
+		velocity.y = minf(velocity.y + swim_gravity * delta, swim_max_fall)
+		return
 	if not is_on_floor():
 		var current_gravity: float = gravity_up if velocity.y < 0.0 else gravity_down
 		velocity.y += current_gravity * delta
@@ -161,6 +208,19 @@ func _handle_jump() -> void:
 		velocity.y *= jump_cut_multiplier
 
 
+## Nado: cada salto es una brazada hacia arriba; cerca de la superficie el
+## salto es mas fuerte para salir del agua y llegar a la orilla.
+func _handle_swim(delta: float) -> void:
+	_stroke_timer = maxf(_stroke_timer - delta, 0.0)
+	if Input.is_action_just_pressed("jump") and _stroke_timer <= 0.0:
+		velocity.y = swim_exit_jump if _near_surface() else swim_stroke
+		_stroke_timer = swim_stroke_cooldown
+		_squash(Vector2(0.9, 1.1))
+	var direction: float = Input.get_axis("move_left", "move_right")
+	var target: float = direction * swim_speed
+	velocity.x = move_toward(velocity.x, target, acceleration * 0.5 * delta)
+
+
 func _handle_horizontal(delta: float) -> void:
 	var direction: float = Input.get_axis("move_left", "move_right")
 	if direction != 0.0:
@@ -178,7 +238,10 @@ func _update_visuals() -> void:
 	sprite.flip_h = _facing < 0
 
 	var anim: String
-	if on_floor:
+	if is_swimming() and not on_floor:
+		# Brazada (sube) o flotando (baja despacio).
+		anim = "jump" if velocity.y < -20.0 else "fall"
+	elif on_floor:
 		anim = "run" if absf(velocity.x) > 10.0 else "idle"
 	else:
 		anim = "jump" if velocity.y < 0.0 else "fall"
@@ -204,6 +267,25 @@ func _squash(amount: Vector2) -> void:
 func _puff() -> void:
 	dust.restart()
 	dust.emitting = true
+
+
+func _build_bubbles() -> CPUParticles2D:
+	var bubbles: CPUParticles2D = CPUParticles2D.new()
+	bubbles.name = "Bubbles"
+	bubbles.emitting = false
+	bubbles.amount = 6
+	bubbles.lifetime = 1.0
+	bubbles.position = Vector2(4, -4)
+	bubbles.direction = Vector2(0, -1)
+	bubbles.spread = 20.0
+	bubbles.gravity = Vector2(0, -40)
+	bubbles.initial_velocity_min = 8.0
+	bubbles.initial_velocity_max = 18.0
+	bubbles.scale_amount_min = 1.0
+	bubbles.scale_amount_max = 2.0
+	bubbles.color = Color(0.85, 0.95, 1.0, 0.8)
+	add_child(bubbles)
+	return bubbles
 
 
 func _apply_skin() -> void:

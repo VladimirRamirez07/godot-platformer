@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
 [ext_resource type="TileSet" path="res://assets/skins/forgegui/tileset.tres" id="2_tileset"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/spiky.tscn" id="13_spiky"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/flyer.tscn" id="14_flyer"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/fireball.tscn" id="15_fire"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/fish.tscn" id="16_fish"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_death"]
 size = Vector2(2400, 200)

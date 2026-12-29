@@ -1,4 +1,4 @@
-"""Genera las variantes por mundo tematico (lava y cielo) de los tiles y fondos.
+"""Genera las variantes por mundo tematico (lava, cielo, lago y cumbre) de los tiles y fondos.
 
 Uso:
     python tools/build_themes.py assets
@@ -43,6 +43,34 @@ THEMES = {
         "clouds": ["#c8dcf6", "#eef4fe", "#ffffff"],
         "sky_top": "#2f5fb3",
         "sky_bottom": "#a8d4f5",
+    },
+    "lago": {
+        "tiles": [
+            ["#5a4a2e", "#a08250", "#d8bc80", "#f4e2b0"],              # arena de la orilla
+            ["#3a3024", "#6a5638", "#8e7448", "#ae9160"],              # arena mojada
+            ["#2a4048", "#3f6670", "#5e8e94", "#8cbcbc"],              # roca con musgo
+            ["#3a2a20", "#6a4c34", "#94704a", "#bc9a6a"],              # madera de muelle
+        ],
+        "platform": ["#3a2a20", "#6a4c34", "#94704a", "#bc9a6a"],
+        "crumble": ["#3a3024", "#6a5638", "#8e7448", "#ae9160"],
+        "hills": ["#1e4a52", "#2a6a6e", "#3a8a84", "#5aa898"],
+        "clouds": ["#d8eef0", "#f0fafa", "#ffffff"],
+        "sky_top": "#3a8ab8",
+        "sky_bottom": "#bfe8e6",
+    },
+    "cumbre": {
+        "tiles": [
+            ["#5a6488", "#9aa6cc", "#d4dcf2", "#ffffff"],              # nieve
+            ["#22202e", "#383548", "#4e4a62", "#66627c"],              # roca de montana
+            ["#2a2836", "#46435a", "#68647e", "#8e8aa6"],              # granito
+            ["#3a2e3a", "#5e4a5a", "#86707e", "#b09aa6"],              # madera helada
+        ],
+        "platform": ["#3a2e3a", "#5e4a5a", "#86707e", "#b09aa6"],
+        "crumble": ["#4a5070", "#7a84a8", "#b0bad8", "#e4eaf8"],
+        "hills": ["#1c1a2a", "#2c2840", "#3e3858", "#544c70"],
+        "clouds": ["#c89ab0", "#eac0c8", "#ffe0dc"],
+        "sky_top": "#2a1e48",
+        "sky_bottom": "#e0907a",
     },
 }
 SKINS = ["forgegui", "kenney"]
