@@ -28,6 +28,7 @@ var _data: Dictionary = {}
 
 func _initialize() -> void:
 	root.get_node("Settings").save_enabled = false
+	root.get_node("Settings").set_language("es")
 	root.get_node("Progress").save_enabled = false
 	_game_state = root.get_node("GameState")
 	_skins = root.get_node("SkinManager")

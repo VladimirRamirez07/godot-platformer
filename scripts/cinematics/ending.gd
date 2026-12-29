@@ -6,19 +6,22 @@ extends CinematicStage
 const CREDITS: Array[Array] = [
 	["PIXEL LEAP", 30],
 	["", 10],
-	["Programación, diseño de niveles y dirección", 11],
+	["CREDITS_CODE", 11],
 	["Axel Vladimir Ramirez", 16],
 	["", 8],
-	["Protagonista, enemigo y objetos", 11],
-	["ForgeGUI (arte generado con IA) y diseños propios", 14],
+	["CREDITS_ART", 11],
+	["CREDITS_ART_SOURCE", 14],
 	["", 8],
-	["Estilo alternativo y fondos", 11],
+	["CREDITS_ALT", 11],
 	["Kenney - Pixel Platformer (CC0)", 14],
 	["", 8],
-	["Motor", 11],
+	["CREDITS_AUDIO", 11],
+	["CREDITS_AUDIO_SOURCE", 14],
+	["", 8],
+	["CREDITS_ENGINE", 11],
 	["Godot Engine 4.8", 14],
 	["", 18],
-	["¡Gracias por jugar!", 20],
+	["CREDITS_THANKS", 20],
 ]
 const CREDITS_SCROLL_TIME: float = 13.0
 
@@ -37,7 +40,7 @@ func _play() -> void:
 	await wait(0.6)
 
 	await run_hero_to(390.0, 2.0)
-	await say("Pip llegó por fin a la Cumbre.", 1.2)
+	await say("ENDING_1", 1.2)
 	await hop()
 
 	# El faro se enciende y amanece.
@@ -49,7 +52,7 @@ func _play() -> void:
 	set_mood(SKY_SUNSET, WORLD_SUNSET, 2.5)
 	show_stars(0.0, 2.5)
 	await hop()
-	await say("El faro volvió a brillar y el valle recuperó su luz.", 1.6)
+	await say("ENDING_2", 1.6)
 	set_mood(SKY_DAY, WORLD_DAY, 2.5)
 	await wait(1.0)
 	await _roll_credits()
@@ -96,7 +99,7 @@ func _roll_credits() -> void:
 	layer.add_child(credits_box)
 	for line in CREDITS:
 		var label: Label = Label.new()
-		label.text = line[0]
+		label.text = tr(line[0])
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", line[1])
 		label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))

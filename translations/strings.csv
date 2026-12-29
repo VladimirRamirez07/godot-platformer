@@ -1,0 +1,68 @@
+keys,es,en
+MENU_PLAY,Jugar,Play
+MENU_OPTIONS,Opciones,Options
+MENU_QUIT,Salir,Quit
+MENU_SUBTITLE,Una aventura de plataformas,A platforming adventure
+MENU_CONTROLS,Flechas o WASD: mover    Espacio: saltar    Esc: pausa,Arrows or WASD: move    Space: jump    Esc: pause
+OPT_TITLE,OPCIONES,OPTIONS
+OPT_SKIN,Estilo visual,Visual style
+OPT_FULLSCREEN,Pantalla completa,Fullscreen
+OPT_VOLUME,Volumen general,Master volume
+OPT_MUSIC,Música,Music
+OPT_SFX,Efectos,Sound effects
+OPT_LANGUAGE,Idioma,Language
+OPT_PROGRESS,Progreso,Progress
+OPT_ERASE,Borrar progreso,Erase progress
+OPT_ERASE_CONFIRM,¿Seguro? Otra vez,Sure? Press again
+OPT_ERASED,Progreso borrado,Progress erased
+COMMON_BACK,Volver,Back
+COMMON_LEVEL_SELECT,Selector de niveles,Level select
+COMMON_MAIN_MENU,Menú principal,Main menu
+PAUSE_TITLE,PAUSA,PAUSED
+PAUSE_RESUME,Continuar,Resume
+PAUSE_RESTART,Reiniciar nivel,Restart level
+HUD_SCORE,PUNTOS,SCORE
+HUD_WORLD,MUNDO,WORLD
+HUD_TIME,TIEMPO,TIME
+HUD_PAUSE_HINT,Esc: pausa,Esc: pause
+SELECT_TITLE,SELECCIONA UN NIVEL,SELECT A LEVEL
+SELECT_INTRO,Ver intro,Watch intro
+SELECT_HINT,Flechas: elegir    Enter o Espacio: jugar    Esc: volver,Arrows: choose    Enter or Space: play    Esc: back
+SELECT_LOCKED,Bloqueado,Locked
+SELECT_NEW,Sin completar,Not cleared yet
+SELECT_RECORD,Récord %06d  ·  x%d,Best %06d  ·  x%d
+WORLD_N,MUNDO %s,WORLD %s
+COMPLETE_TITLE,¡NIVEL COMPLETADO!,LEVEL CLEAR!
+COMPLETE_GAME,¡AVENTURA COMPLETADA!,ADVENTURE COMPLETE!
+COMPLETE_COINS,Monedas,Coins
+COMPLETE_FLAG,Bonus de bandera,Flag bonus
+COMPLETE_BEACON,Bonus del faro,Beacon bonus
+COMPLETE_TIME,Bonus de tiempo,Time bonus
+COMPLETE_SCORE,Puntaje del nivel,Level score
+COMPLETE_RECORD,¡Nuevo récord!,New record!
+COMPLETE_NEXT,Siguiente nivel,Next level
+COMPLETE_ENDING,Ver final,Watch ending
+GAMEOVER_TITLE,GAME OVER,GAME OVER
+GAMEOVER_SUBTITLE,Te quedaste sin vidas,You ran out of lives
+GAMEOVER_RETRY,Reintentar,Try again
+LEVEL_1_1,Pradera,Meadow
+LEVEL_1_2,Colinas,Hills
+LEVEL_1_3,Risco,Crag
+LEVEL_2_1,Caverna de lava,Lava Cavern
+LEVEL_2_2,Reino de las nubes,Cloud Kingdom
+LEVEL_2_3,Lago,Lake
+LEVEL_2_4,La Cumbre,The Summit
+CUT_SKIP,Esc o Enter: saltar,Esc or Enter: skip
+INTRO_1,"En lo alto de la Cumbre, un faro guiaba a los viajeros del valle.","High on the Summit, a beacon guided the travelers of the valley."
+INTRO_2,"Una noche, una tormenta lo apagó y el valle quedó a oscuras.","One night, a storm put it out and the valley fell into darkness."
+INTRO_3,"Pip, un pequeño zorro, decidió subir a la Cumbre para encenderlo otra vez.","Pip, a little fox, decided to climb the Summit and light it again."
+ENDING_1,Pip llegó por fin a la Cumbre.,Pip finally reached the Summit.
+ENDING_2,El faro volvió a brillar y el valle recuperó su luz.,The beacon shone once more and the valley got its light back.
+CREDITS_CODE,"Programación, diseño de niveles y dirección","Programming, level design and direction"
+CREDITS_ART,"Protagonista, enemigos y objetos","Hero, enemies and props"
+CREDITS_ART_SOURCE,ForgeGUI (arte con IA) y diseños propios en pixel art,ForgeGUI (AI art) and original pixel art designs
+CREDITS_ALT,Estilo alternativo y fondos,Alternative style and backgrounds
+CREDITS_AUDIO,Música y efectos,Music and sound effects
+CREDITS_AUDIO_SOURCE,Chiptune original compuesto por código,Original chiptune composed in code
+CREDITS_ENGINE,Motor,Engine
+CREDITS_THANKS,¡Gracias por jugar!,Thanks for playing!

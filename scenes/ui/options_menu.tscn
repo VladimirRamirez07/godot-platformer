@@ -30,9 +30,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -150.0
-offset_top = -130.0
+offset_top = -142.0
 offset_right = 150.0
-offset_bottom = 130.0
+offset_bottom = 142.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -43,7 +43,7 @@ theme_override_constants/separation = 10
 [node name="Title" type="Label" parent="Panel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "OPCIONES"
+text = "OPT_TITLE"
 horizontal_alignment = 1
 
 [node name="Grid" type="GridContainer" parent="Panel/VBox"]
@@ -54,18 +54,30 @@ columns = 2
 
 [node name="SkinLabel" type="Label" parent="Panel/VBox/Grid"]
 layout_mode = 2
-text = "Estilo visual"
+text = "OPT_SKIN"
 
 [node name="SkinButton" type="Button" parent="Panel/VBox/Grid"]
 unique_name_in_owner = true
+auto_translate_mode = 2
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "<  ForgeGUI  >"
 
+[node name="LanguageLabel" type="Label" parent="Panel/VBox/Grid"]
+layout_mode = 2
+text = "OPT_LANGUAGE"
+
+[node name="LanguageButton" type="Button" parent="Panel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+auto_translate_mode = 2
+text = "<  Español  >"
+
 [node name="FullscreenLabel" type="Label" parent="Panel/VBox/Grid"]
 layout_mode = 2
-text = "Pantalla completa"
+text = "OPT_FULLSCREEN"
 
 [node name="FullscreenCheck" type="CheckButton" parent="Panel/VBox/Grid"]
 unique_name_in_owner = true
@@ -74,7 +86,7 @@ size_flags_horizontal = 3
 
 [node name="VolumeLabel" type="Label" parent="Panel/VBox/Grid"]
 layout_mode = 2
-text = "Volumen general"
+text = "OPT_VOLUME"
 
 [node name="VolumeRow" type="HBoxContainer" parent="Panel/VBox/Grid"]
 layout_mode = 2
@@ -98,7 +110,7 @@ horizontal_alignment = 2
 
 [node name="MusicLabel" type="Label" parent="Panel/VBox/Grid"]
 layout_mode = 2
-text = "Música"
+text = "OPT_MUSIC"
 
 [node name="MusicRow" type="HBoxContainer" parent="Panel/VBox/Grid"]
 layout_mode = 2
@@ -122,7 +134,7 @@ horizontal_alignment = 2
 
 [node name="SfxLabel" type="Label" parent="Panel/VBox/Grid"]
 layout_mode = 2
-text = "Efectos"
+text = "OPT_SFX"
 
 [node name="SfxRow" type="HBoxContainer" parent="Panel/VBox/Grid"]
 layout_mode = 2
@@ -146,17 +158,17 @@ horizontal_alignment = 2
 
 [node name="ProgressLabel" type="Label" parent="Panel/VBox/Grid"]
 layout_mode = 2
-text = "Progreso"
+text = "OPT_PROGRESS"
 
 [node name="EraseButton" type="Button" parent="Panel/VBox/Grid"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Borrar progreso"
+text = "OPT_ERASE"
 
 [node name="BackButton" type="Button" parent="Panel/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Volver"
+text = "COMMON_BACK"

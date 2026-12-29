@@ -61,7 +61,7 @@ theme_override_constants/shadow_offset_y = 3
 theme_override_constants/outline_size = 10
 theme_override_constants/shadow_outline_size = 10
 theme_override_font_sizes/font_size = 30
-text = "SELECCIONA UN NIVEL"
+text = "SELECT_TITLE"
 horizontal_alignment = 1
 
 [node name="Cards" type="VBoxContainer" parent="UI/Root"]
@@ -80,7 +80,7 @@ offset_left = 194.0
 offset_top = 304.0
 offset_right = 314.0
 offset_bottom = 328.0
-text = "Ver intro"
+text = "SELECT_INTRO"
 
 [node name="BackButton" type="Button" parent="UI/Root"]
 unique_name_in_owner = true
@@ -89,7 +89,7 @@ offset_left = 326.0
 offset_top = 304.0
 offset_right = 446.0
 offset_bottom = 328.0
-text = "Volver"
+text = "COMMON_BACK"
 
 [node name="Hint" type="Label" parent="UI/Root"]
 layout_mode = 0
@@ -98,4 +98,4 @@ offset_top = 340.0
 offset_right = 630.0
 offset_bottom = 356.0
 theme_override_font_sizes/font_size = 10
-text = "Flechas: elegir    Enter o Espacio: jugar    Esc: volver"
+text = "SELECT_HINT"

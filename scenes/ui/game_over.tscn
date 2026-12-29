@@ -46,13 +46,13 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(1, 0.42, 0.36, 1)
-text = "GAME OVER"
+text = "GAMEOVER_TITLE"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Root/Panel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Te quedaste sin vidas"
+text = "GAMEOVER_SUBTITLE"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Root/Panel/VBox"]
@@ -62,15 +62,15 @@ layout_mode = 2
 [node name="RetryButton" type="Button" parent="Root/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Reintentar"
+text = "GAMEOVER_RETRY"
 
 [node name="SelectButton" type="Button" parent="Root/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Selector de niveles"
+text = "COMMON_LEVEL_SELECT"
 
 [node name="MenuButton" type="Button" parent="Root/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Menú principal"
+text = "COMMON_MAIN_MENU"
 

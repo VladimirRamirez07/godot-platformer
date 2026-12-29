@@ -48,28 +48,28 @@ theme_override_constants/separation = 6
 [node name="Title" type="Label" parent="Root/Buttons/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "PAUSA"
+text = "PAUSE_TITLE"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="Root/Buttons/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Continuar"
+text = "PAUSE_RESUME"
 
 [node name="RestartButton" type="Button" parent="Root/Buttons/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Reiniciar nivel"
+text = "PAUSE_RESTART"
 
 [node name="OptionsButton" type="Button" parent="Root/Buttons/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Opciones"
+text = "MENU_OPTIONS"
 
 [node name="MenuButton" type="Button" parent="Root/Buttons/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Menú principal"
+text = "COMMON_MAIN_MENU"
 
 [node name="OptionsMenu" parent="Root" instance=ExtResource("3_options")]
 layout_mode = 1

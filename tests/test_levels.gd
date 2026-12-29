@@ -20,6 +20,8 @@ extends SceneTree
 ## 4. La meta existe, tiene base y el nivel la incluye.
 ## 5. Las bolas de fuego salen de un hueco con lava y no debajo de una
 ##    plataforma (no pueden golpear a alguien parado encima sin aviso).
+## 6. El nivel tiene paredes en los bordes (no se sale caminando) y la zona de
+##    la meta llega mas alto que el salto mas alto posible desde la escalera.
 
 const TILE: int = 16
 const SAFETY: float = 0.85
@@ -48,6 +50,7 @@ var _column_top: Dictionary = {}
 
 func _initialize() -> void:
 	root.get_node("Settings").save_enabled = false
+	root.get_node("Settings").set_language("es")
 	root.get_node("Progress").save_enabled = false
 	var player: Node = load("res://scenes/player/player.tscn").instantiate()
 	_physics = {
@@ -87,6 +90,7 @@ func _check_level() -> void:
 	_check_spikes(id)
 	_check_enemies(id)
 	_check_fireballs(id)
+	_check_bounds_and_goal(id)
 	if _failures.size() == before:
 		print("OK: %s es justo y alcanzable (%d superficies, meta y %d monedas alcanzables)" % [id, segments.size(), _level.coin_spots.size()])
 
@@ -307,6 +311,31 @@ func _check_enemies(id: String) -> void:
 		for zone in forbidden:
 			if hi >= zone[0] and lo <= zone[1]:
 				_fail("%s: %s patrulla las columnas %d-%d, cerca de %s" % [id, enemy.name, lo, hi, zone[2]])
+
+
+func _check_bounds_and_goal(id: String) -> void:
+	var bounds: Node = _level.get_node_or_null("Bounds")
+	var right_edge: float = _level.level_tiles_wide * TILE
+	var has_right: bool = false
+	if bounds != null:
+		for wall in bounds.get_children():
+			if absf(wall.position.x - (right_edge + 8.0)) < 1.0:
+				has_right = true
+	if not has_right:
+		_fail("%s: falta la pared invisible del borde derecho" % id)
+	# Lo mas alto que llegan los pies saltando desde lo mas alto cerca de la meta.
+	var goal_col: int = _level.goal_column
+	var highest_row: int = _level.ground_row
+	for x in range(goal_col - 8, goal_col):
+		if _column_top.has(x):
+			highest_row = mini(highest_row, _column_top[x])
+	var h_max: float = _physics["jump"] * _physics["jump"] / (2.0 * _physics["g_up"])
+	var feet_top: float = highest_row * TILE - h_max
+	var shape: CollisionShape2D = _level.goal.get_node("Hitbox/CollisionShape2D")
+	var zone_top: float = _level.goal.global_position.y + shape.position.y - shape.shape.size.y / 2.0
+	# El cuerpo del jugador mide 24 px: si sus pies pasan por encima de la zona, se la salta.
+	if zone_top > feet_top - 24.0:
+		_fail("%s: se puede saltar por encima de la meta (zona hasta y=%.0f, pies hasta y=%.0f)" % [id, zone_top, feet_top])
 
 
 func _check_fireballs(id: String) -> void:

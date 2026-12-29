@@ -18,7 +18,7 @@ func _play() -> void:
 	world_tint.color = WORLD_SUNSET
 	set_beacon(true, 0.01)
 	await wait(0.8)
-	await say("En lo alto de la Cumbre, un faro guiaba a los viajeros del valle.", 1.8)
+	await say("INTRO_1", 1.8)
 
 	# Llega la tormenta y apaga el faro.
 	set_mood(SKY_STORM, WORLD_STORM, 1.4)
@@ -28,7 +28,7 @@ func _play() -> void:
 	Audio.play_sfx("crumble", 0.0, 4.0)
 	shake(0.5, 5.0)
 	set_beacon(false, 0.3)
-	await say("Una noche, una tormenta lo apagó y el valle quedó a oscuras.", 1.8)
+	await say("INTRO_2", 1.8)
 
 	# Escampa: queda la noche estrellada.
 	rain.emitting = false
@@ -40,7 +40,7 @@ func _play() -> void:
 	await run_hero_to(190.0, 1.5)
 	await wait(0.3)
 	await hop()
-	await say("Pip, un pequeño zorro, decidió subir a la Cumbre para encenderlo otra vez.", 2.0)
+	await say("INTRO_3", 2.0)
 	await run_hero_to(700.0, 2.2)
 	await wait(0.2)
 

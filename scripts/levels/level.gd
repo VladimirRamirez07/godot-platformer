@@ -116,6 +116,7 @@ func _ready() -> void:
 	_reset_player()
 	_setup_camera_limits()
 	_setup_death_zone()
+	_build_bounds()
 	time_left = time_limit
 	Audio.play_music(THEME_MUSIC.get(theme, "pradera"))
 	hud.set_world(level_id)
@@ -253,6 +254,22 @@ func _update_camera_depth() -> void:
 	var below_ground: bool = player.global_position.y > ground_row * tile_size + 8.0
 	var rows: int = 3 + (max_pool_depth() if below_ground or player.is_swimming() else 0)
 	camera.limit_bottom = (ground_row + rows) * tile_size
+
+
+## Paredes invisibles en los bordes izquierdo y derecho del nivel, para que
+## no se pueda salir caminando (por ejemplo, pasando de largo la meta).
+func _build_bounds() -> void:
+	var bounds: StaticBody2D = StaticBody2D.new()
+	bounds.name = "Bounds"
+	var height: float = (ground_row + 6 + max_pool_depth()) * tile_size
+	for x in [0.0, float(level_tiles_wide * tile_size)]:
+		var shape: RectangleShape2D = RectangleShape2D.new()
+		shape.size = Vector2(16, height + 400.0)
+		var wall: CollisionShape2D = CollisionShape2D.new()
+		wall.shape = shape
+		wall.position = Vector2(x + (-8.0 if x == 0.0 else 8.0), height / 2.0 - 200.0)
+		bounds.add_child(wall)
+	add_child(bounds)
 
 
 func _setup_death_zone() -> void:
@@ -429,6 +446,7 @@ func _on_goal_reached(bonus: int) -> void:
 		"level_id": level_id,
 		"coins": GameState.level_coins(),
 		"flag_bonus": bonus,
+		"beacon": goal_is_beacon,
 		"time_bonus": time_bonus,
 		"score": GameState.level_score(),
 		"record": is_record,

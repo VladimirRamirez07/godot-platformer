@@ -22,6 +22,7 @@ var _failures: Array[String] = []
 
 func _initialize() -> void:
 	root.get_node("Settings").save_enabled = false
+	root.get_node("Settings").set_language("es")
 	root.get_node("Progress").save_enabled = false
 	_game_state = root.get_node_or_null("GameState")
 	if _game_state == null:
