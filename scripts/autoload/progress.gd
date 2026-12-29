@@ -8,7 +8,9 @@ signal changed
 const LEVELS: Array[Dictionary] = [
 	{"id": "1-1", "name": "Pradera", "path": "res://scenes/levels/level_01.tscn"},
 	{"id": "1-2", "name": "Colinas", "path": "res://scenes/levels/level_02.tscn"},
-	{"id": "1-3", "name": "Cumbre", "path": "res://scenes/levels/level_03.tscn"},
+	{"id": "1-3", "name": "Risco", "path": "res://scenes/levels/level_03.tscn"},
+	{"id": "2-1", "name": "Caverna de lava", "path": "res://scenes/levels/level_04.tscn"},
+	{"id": "2-2", "name": "Reino de las nubes", "path": "res://scenes/levels/level_05.tscn"},
 ]
 
 var path: String = "user://progress.cfg"

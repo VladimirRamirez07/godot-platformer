@@ -13,7 +13,7 @@ config_version=5
 [application]
 
 config/name="Pixel Leap"
-config/version="0.9.0"
+config/version="0.10.0"
 config/description="Juego plataformero 2D estilo Mario Bros hecho en Godot 4 (GDScript)."
 run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")

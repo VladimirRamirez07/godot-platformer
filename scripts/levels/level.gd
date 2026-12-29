@@ -8,6 +8,10 @@ extends Node2D
 ## Tambien maneja la partida dentro del nivel: tiempo limite, vidas (caer al
 ## vacio, recibir dano o quedarse sin tiempo resta una vida), la llegada a la
 ## meta con su bonus y las pantallas de nivel completado y de game over.
+##
+## Cada nivel pertenece a un mundo tematico (theme): pradera, lava o cielo.
+## El tema cambia los tiles, las plataformas, el cielo y el fondo; en el mundo
+## de lava los huecos se llenan de lava animada.
 
 signal completed
 signal game_over
@@ -52,6 +56,20 @@ const TIME_COUNT_STEP: float = 0.015
 ## Columna de la meta; se le pone una base de piedra de 1 tile.
 @export var goal_column: int = 118
 
+@export_group("Mundo")
+@export_enum("pradera", "lava", "cielo") var theme: String = "pradera"
+
+## Cielo y fondos de cada mundo (la pradera usa el color de fondo del proyecto).
+const THEMES: Dictionary = {
+	"pradera": {"sky": [], "lava": false},
+	"lava": {"sky": [Color(0.1, 0.04, 0.07), Color(0.48, 0.16, 0.11)], "lava": true},
+	"cielo": {"sky": [Color(0.18, 0.37, 0.7), Color(0.66, 0.83, 0.96)], "lava": false},
+}
+const LAVA_FRAMES: Array[String] = [
+	"res://assets/props/lava_0.png", "res://assets/props/lava_1.png", "res://assets/props/lava_2.png",
+]
+const LAVA_FRAME_TIME: float = 0.22
+
 @onready var terrain: TileMapLayer = $Terrain
 @onready var player: CharacterBody2D = $Player
 @onready var spawn_point: Marker2D = $SpawnPoint
@@ -64,6 +82,14 @@ const TIME_COUNT_STEP: float = 0.015
 var state: State = State.PLAYING
 var time_left: float = 0.0
 var goal: Node2D
+var lava_surfaces: Array[Sprite2D] = []
+var _lava_textures: Array[Texture2D] = []
+var _lava_time: float = 0.0
+
+
+func _enter_tree() -> void:
+	# Antes de que los hijos (plataformas, pinchos) tomen sus texturas.
+	SkinManager.set_theme(theme)
 
 
 func _ready() -> void:
@@ -75,6 +101,7 @@ func _ready() -> void:
 	_spawn_decor()
 	_spawn_coins()
 	_spawn_goal()
+	_apply_theme()
 	_reset_player()
 	_setup_camera_limits()
 	_setup_death_zone()
@@ -90,6 +117,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_animate_lava(delta)
 	if state != State.PLAYING:
 		return
 	time_left = maxf(time_left - delta, 0.0)
@@ -175,6 +203,94 @@ func _setup_death_zone() -> void:
 	shape.size = Vector2(width, 200.0)
 	death_zone.get_node("CollisionShape2D").shape = shape
 	death_zone.position = Vector2(level_tiles_wide * tile_size / 2.0, (ground_row + 9) * tile_size)
+
+
+# --- Mundo tematico ------------------------------------------------------------------
+
+func _apply_theme() -> void:
+	var data: Dictionary = THEMES.get(theme, THEMES["pradera"])
+	var background: Node = get_node_or_null("Background")
+	if background != null and theme != "pradera":
+		for layer_name in ["Clouds", "Hills"]:
+			var sprite: Sprite2D = background.get_node_or_null(layer_name + "/Sprite")
+			var path: String = "res://assets/backgrounds/%s_%s.png" % [layer_name.to_lower(), theme]
+			if sprite != null and ResourceLoader.exists(path):
+				sprite.texture = load(path)
+		# En el cielo, el mar de nubes queda mas abajo que el suelo: asi se ve
+		# que los huecos son vacio y no un piso.
+		var hills_sprite: Sprite2D = background.get_node_or_null("Hills/Sprite")
+		if theme == "cielo" and hills_sprite != null:
+			hills_sprite.position.y += 56.0
+			hills_sprite.modulate = Color(1, 1, 1, 0.85)
+	if not data["sky"].is_empty():
+		_add_sky(data["sky"][0], data["sky"][1])
+	if data["lava"]:
+		_fill_gaps_with_lava()
+
+
+func _add_sky(top: Color, bottom: Color) -> void:
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.name = "Sky"
+	layer.layer = -100
+	var gradient: Gradient = Gradient.new()
+	gradient.set_color(0, top)
+	gradient.set_color(1, bottom)
+	var texture: GradientTexture2D = GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill_from = Vector2(0, 0)
+	texture.fill_to = Vector2(0, 1)
+	var rect: TextureRect = TextureRect.new()
+	rect.texture = texture
+	rect.size = Vector2(640, 360)
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	layer.add_child(rect)
+	add_child(layer)
+
+
+## Pone lava animada en cada hueco y una zona que quita una vida al tocarla.
+func _fill_gaps_with_lava() -> void:
+	for path in LAVA_FRAMES:
+		_lava_textures.append(load(path))
+	var surface_y: float = ground_row * tile_size + 6.0
+	for gap in gaps:
+		var width: float = (gap.y - gap.x + 1) * tile_size
+		var left: float = gap.x * tile_size
+		var surface: Sprite2D = Sprite2D.new()
+		surface.name = "Lava%d" % gap.x
+		surface.texture = _lava_textures[0]
+		surface.centered = false
+		surface.region_enabled = true
+		surface.region_rect = Rect2(0, 0, width, tile_size)
+		surface.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		surface.position = Vector2(left, surface_y)
+		add_child(surface)
+		lava_surfaces.append(surface)
+		var depth: ColorRect = ColorRect.new()
+		depth.color = Color(0.43, 0.09, 0.1)
+		depth.position = Vector2(left, surface_y + tile_size)
+		depth.size = Vector2(width, tile_size * 4)
+		add_child(depth)
+		var kill: Area2D = Area2D.new()
+		kill.name = "LavaKill%d" % gap.x
+		kill.collision_layer = 0
+		kill.collision_mask = 1
+		var shape: RectangleShape2D = RectangleShape2D.new()
+		shape.size = Vector2(width, tile_size)
+		var collision: CollisionShape2D = CollisionShape2D.new()
+		collision.shape = shape
+		collision.position = Vector2(left + width / 2.0, surface_y + tile_size)
+		kill.add_child(collision)
+		kill.body_entered.connect(_on_death_zone_body_entered)
+		add_child(kill)
+
+
+func _animate_lava(delta: float) -> void:
+	if lava_surfaces.is_empty():
+		return
+	_lava_time += delta
+	var frame: int = int(_lava_time / LAVA_FRAME_TIME) % _lava_textures.size()
+	for surface in lava_surfaces:
+		surface.texture = _lava_textures[frame]
 
 
 func _on_skin_changed(_skin_id: String) -> void:

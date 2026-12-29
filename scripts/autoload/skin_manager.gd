@@ -71,6 +71,9 @@ const SKINS: Dictionary = {
 }
 
 var current: String = DEFAULT_SKIN
+## Mundo tematico activo ("pradera", "lava" o "cielo"). Cambia los tiles y las
+## texturas de plataformas por sus variantes, si existen. Lo fija cada nivel.
+var theme: String = "pradera"
 var _frames_cache: Dictionary = {}
 var _texture_cache: Dictionary = {}
 
@@ -116,13 +119,24 @@ func frames(kind: String) -> SpriteFrames:
 	return sprite_frames
 
 
+func set_theme(theme_id: String) -> void:
+	theme = theme_id
+
+
 ## Textura suelta del estilo actual ("spikes", "platform", "crumble", "bush").
+## Si el mundo tiene su propia variante (por ejemplo platform_lava.png) se usa esa.
 func texture(texture_name: String) -> Texture2D:
-	var key: String = current + ":" + texture_name
+	var key: String = current + ":" + theme + ":" + texture_name
 	if not _texture_cache.has(key):
-		_texture_cache[key] = load(SKINS[current]["path"] + texture_name + ".png")
+		var base: String = SKINS[current]["path"] + texture_name
+		var themed: String = base + "_" + theme + ".png"
+		_texture_cache[key] = load(themed if theme != "pradera" and ResourceLoader.exists(themed) else base + ".png")
 	return _texture_cache[key]
 
 
 func tileset() -> TileSet:
-	return load(SKINS[current]["path"] + "tileset.tres")
+	var path: String = SKINS[current]["path"] + "tileset.tres"
+	var themed: String = SKINS[current]["path"] + "tileset_" + theme + ".tres"
+	if theme != "pradera" and ResourceLoader.exists(themed):
+		path = themed
+	return load(path)

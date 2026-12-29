@@ -1,15 +1,15 @@
 extends Node2D
 
-## Selector de niveles: una tarjeta por nivel con su numero, nombre y mejor
-## resultado. Los niveles bloqueados se ven apagados y no se pueden elegir.
+## Selector de niveles: una fila por mundo y una tarjeta por nivel con su
+## numero, nombre y mejor resultado. Los niveles bloqueados se ven apagados y no se pueden elegir.
 ## Elegir un nivel empieza una partida nueva en el. Esc vuelve al menu.
 
-const CARD_SIZE: Vector2 = Vector2(150, 118)
+const CARD_SIZE: Vector2 = Vector2(132, 70)
 const LIGHT: Color = Color(0.98, 0.93, 0.82)
 const DARK: Color = Color(0.11, 0.09, 0.17)
 const MUTED: Color = Color(0.55, 0.52, 0.6)
 
-@onready var cards_root: HBoxContainer = %Cards
+@onready var cards_root: VBoxContainer = %Cards
 @onready var back_button: Button = %BackButton
 @onready var intro_button: Button = %IntroButton
 
@@ -18,6 +18,7 @@ var cards: Array[Button] = []
 
 func _ready() -> void:
 	get_tree().paused = false
+	SkinManager.set_theme("pradera")
 	_build_cards()
 	back_button.pressed.connect(SceneRouter.to_main_menu)
 	intro_button.pressed.connect(SceneRouter.play_intro)
@@ -33,8 +34,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _build_cards() -> void:
+	var rows: Dictionary = {}
 	for index in range(Progress.level_count()):
 		var info: Dictionary = Progress.LEVELS[index]
+		var world: String = String(info["id"]).get_slice("-", 0)
+		if not rows.has(world):
+			rows[world] = _add_world_row(world)
 		var card: Button = Button.new()
 		card.name = "Card%d" % (index + 1)
 		card.custom_minimum_size = CARD_SIZE
@@ -46,24 +51,35 @@ func _build_cards() -> void:
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_theme_constant_override("separation", 2)
 		card.add_child(box)
-		_add_line(box, "Number", info["id"], 26)
-		_add_line(box, "Name", info["name"], 13)
+		_add_line(box, "Number", info["id"], 18)
+		_add_line(box, "Name", info["name"], 11)
 		var best: Dictionary = Progress.best_for(info["id"])
 		if card.disabled:
-			_add_line(box, "Status", "Bloqueado", 11)
+			_add_line(box, "Status", "Bloqueado", 10)
 		elif best.is_empty():
-			_add_line(box, "Status", "Sin completar", 11)
+			_add_line(box, "Status", "Sin completar", 10)
 		else:
-			_add_line(box, "Status", "Récord %06d" % int(best["score"]), 11)
-			_add_line(box, "Coins", "Monedas x %d" % int(best["coins"]), 11)
+			_add_line(box, "Status", "Récord %06d  ·  x%d" % [int(best["score"]), int(best["coins"])], 10)
 		var path: String = info["path"]
 		card.pressed.connect(func() -> void: SceneRouter.start_level(path))
 		card.focus_entered.connect(_color_card.bind(card, true))
 		card.focus_exited.connect(_color_card.bind(card, false))
-		cards_root.add_child(card)
+		rows[world].add_child(card)
 		cards.append(card)
 		_color_card(card, false)
 	MenuHelpers.link_hover_to_focus(cards.filter(func(c: Button) -> bool: return not c.disabled))
+
+
+func _add_world_row(world: String) -> HBoxContainer:
+	var title: Label = Label.new()
+	title.text = "MUNDO %s" % world
+	title.add_theme_font_size_override("font_size", 11)
+	cards_root.add_child(title)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "World%s" % world
+	row.add_theme_constant_override("separation", 10)
+	cards_root.add_child(row)
+	return row
 
 
 func _add_line(box: VBoxContainer, line_name: String, text: String, size: int) -> void:

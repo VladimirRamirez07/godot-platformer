@@ -142,7 +142,7 @@ func _test_play() -> void:
 		_card_pressed_at = _frames
 		var select: Node = current_scene
 		var in_select: bool = select != null and select.scene_file_path == SELECT_PATH
-		var card: Button = select.get_node_or_null("UI/Root/Cards/Card1") if in_select else null
+		var card: Button = select.find_child("Card1", true, false) if in_select else null
 		if in_select and card != null and card.has_focus():
 			print("OK: Jugar abre el selector de niveles con el 1-1 enfocado")
 			card.pressed.emit()

@@ -50,9 +50,9 @@ theme = ExtResource("4_theme")
 
 [node name="Title" type="Label" parent="UI/Root"]
 layout_mode = 0
-offset_top = 40.0
+offset_top = 22.0
 offset_right = 640.0
-offset_bottom = 80.0
+offset_bottom = 62.0
 theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.09, 0.17, 1)
 theme_override_colors/font_shadow_color = Color(0.86, 0.45, 0.12, 1)
@@ -64,32 +64,31 @@ theme_override_font_sizes/font_size = 30
 text = "SELECCIONA UN NIVEL"
 horizontal_alignment = 1
 
-[node name="Cards" type="HBoxContainer" parent="UI/Root"]
+[node name="Cards" type="VBoxContainer" parent="UI/Root"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 60.0
-offset_top = 110.0
-offset_right = 580.0
-offset_bottom = 228.0
-theme_override_constants/separation = 20
-alignment = 1
+offset_left = 41.0
+offset_top = 74.0
+offset_right = 599.0
+offset_bottom = 290.0
+theme_override_constants/separation = 4
 
 [node name="IntroButton" type="Button" parent="UI/Root"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 194.0
-offset_top = 256.0
+offset_top = 304.0
 offset_right = 314.0
-offset_bottom = 280.0
+offset_bottom = 328.0
 text = "Ver intro"
 
 [node name="BackButton" type="Button" parent="UI/Root"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 326.0
-offset_top = 256.0
+offset_top = 304.0
 offset_right = 446.0
-offset_bottom = 280.0
+offset_bottom = 328.0
 text = "Volver"
 
 [node name="Hint" type="Label" parent="UI/Root"]
