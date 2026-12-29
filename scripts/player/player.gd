@@ -26,6 +26,10 @@ signal hurt
 @export var coyote_time: float = 0.1
 @export var jump_buffer_time: float = 0.12
 
+@export_group("Stomp")
+@export var stomp_bounce: float = -300.0
+@export var stomp_bounce_held: float = -420.0
+
 @export_group("Dano")
 @export var invulnerability_time: float = 1.2
 @export var knockback: Vector2 = Vector2(170.0, -240.0)
@@ -72,6 +76,13 @@ func take_damage(source_position: Vector2) -> void:
 		direction = -1.0
 	velocity = Vector2(direction * knockback.x, knockback.y)
 	hurt.emit()
+
+
+## Rebote al pisar un enemigo. Si se mantiene saltar, el rebote es mas alto.
+func bounce() -> void:
+	velocity.y = stomp_bounce_held if Input.is_action_pressed("jump") else stomp_bounce
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
 
 
 ## Deja al jugador quieto y sin estados temporales (al reaparecer).
