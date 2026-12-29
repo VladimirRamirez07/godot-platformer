@@ -32,7 +32,7 @@ texture = ExtResource("2_clouds")
 
 [node name="Hills" type="Parallax2D" parent="Background"]
 repeat_size = Vector2(192, 0)
-autoscroll = Vector2(-18, 0)
+autoscroll = Vector2(-10, 0)
 repeat_times = 6
 
 [node name="Sprite" type="Sprite2D" parent="Background/Hills"]
@@ -41,14 +41,13 @@ texture = ExtResource("3_hills")
 
 [node name="Ground" type="Parallax2D" parent="Background"]
 repeat_size = Vector2(352, 0)
-autoscroll = Vector2(-60, 0)
 repeat_times = 3
 
 [node name="Tiles" type="TileMapLayer" parent="Background/Ground"]
 tile_set = ExtResource("4_tiles")
 
 [node name="Hero" type="AnimatedSprite2D" parent="."]
-position = Vector2(150, 280)
+position = Vector2(60, 280)
 scale = Vector2(2, 2)
 
 [node name="UI" type="CanvasLayer" parent="."]

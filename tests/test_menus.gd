@@ -3,7 +3,8 @@ extends SceneTree
 ## Pruebas automatizadas del menu principal, opciones, pausa y transiciones.
 ## Uso: godot --headless --path . --script res://tests/test_menus.gd
 ##
-## 1. El menu principal arranca con "Jugar" enfocado y el protagonista corriendo.
+## 1. El menu principal arranca con "Jugar" enfocado y el protagonista corre de
+##    un borde al otro de la pantalla, da media vuelta y salta.
 ## 2. Opciones cambia el estilo en vivo, el volumen y la pantalla completa, y
 ##    los ajustes se guardan y se vuelven a leer del archivo.
 ## 3. "Jugar" lleva al nivel 1 con un fundido y la partida reiniciada.
@@ -23,6 +24,13 @@ var _frames: int = 0
 var _step: int = 0
 var _failures: Array[String] = []
 var _paused_x: float = 0.0
+var _hero_start_x: float = 0.0
+var _hero_min_x: float = INF
+var _hero_max_x: float = -INF
+var _hero_turned: bool = false
+var _hero_jumped: bool = false
+var _elapsed: float = 0.0
+var _hero_checked: bool = false
 
 
 func _initialize() -> void:
@@ -38,8 +46,9 @@ func _initialize() -> void:
 	current_scene = _menu
 
 
-func _process(_delta: float) -> bool:
+func _process(delta: float) -> bool:
 	_frames += 1
+	_elapsed += delta
 	match _step:
 		0: _test_main_menu()
 		1: _test_options()
@@ -50,6 +59,22 @@ func _process(_delta: float) -> bool:
 
 
 func _test_main_menu() -> void:
+	var hero_node: AnimatedSprite2D = _menu.get_node("Hero")
+	if _frames == 1:
+		_hero_start_x = hero_node.position.x
+	_hero_min_x = minf(_hero_min_x, hero_node.position.x)
+	_hero_max_x = maxf(_hero_max_x, hero_node.position.x)
+	_hero_turned = _hero_turned or hero_node.flip_h
+	_hero_jumped = _hero_jumped or hero_node.animation == "jump"
+	if _elapsed >= 16.0 and not _hero_checked:
+		# 16 segundos: tiene que haber cruzado la pantalla, girado y saltado.
+		_hero_checked = true
+		var crossed: bool = _hero_max_x >= 600.0 and _hero_min_x <= 40.0
+		if crossed and _hero_turned and _hero_jumped:
+			print("OK: en el menu el protagonista corre de un borde al otro, gira y salta")
+		else:
+			_fail("protagonista del menu: min=%.0f max=%.0f giro=%s salto=%s" % [_hero_min_x, _hero_max_x, _hero_turned, _hero_jumped])
+		_next_step()
 	if _frames == 5:
 		var play: Button = _menu.get_node("%PlayButton")
 		var hero: AnimatedSprite2D = _menu.get_node("Hero")
@@ -58,7 +83,6 @@ func _test_main_menu() -> void:
 			print("OK: el menu principal arranca con Jugar enfocado, suelo y protagonista corriendo")
 		else:
 			_fail("menu principal: foco=%s, anim=%s, celdas=%d" % [play.has_focus(), hero.animation, cells])
-		_next_step()
 
 
 func _test_options() -> void:
