@@ -55,15 +55,22 @@ const TIME_COUNT_STEP: float = 0.015
 @export var bush_columns: Array[int] = []
 ## Columna de la meta; se le pone una base de piedra de 1 tile.
 @export var goal_column: int = 118
+## Pozas de agua: (columna inicial, columna final, profundidad en tiles).
+## El suelo baja y la poza se llena de agua; el jugador nada adentro.
+@export var pools: Array[Vector3i] = []
+## En el nivel final la meta es el faro de la Cumbre en lugar de la bandera.
+@export var goal_is_beacon: bool = false
 
 @export_group("Mundo")
-@export_enum("pradera", "lava", "cielo") var theme: String = "pradera"
+@export_enum("pradera", "lava", "cielo", "lago", "cumbre") var theme: String = "pradera"
 
 ## Cielo y fondos de cada mundo (la pradera usa el color de fondo del proyecto).
 const THEMES: Dictionary = {
 	"pradera": {"sky": [], "lava": false},
 	"lava": {"sky": [Color(0.1, 0.04, 0.07), Color(0.48, 0.16, 0.11)], "lava": true},
 	"cielo": {"sky": [Color(0.18, 0.37, 0.7), Color(0.66, 0.83, 0.96)], "lava": false},
+	"lago": {"sky": [Color(0.23, 0.54, 0.72), Color(0.75, 0.91, 0.9)], "lava": false},
+	"cumbre": {"sky": [Color(0.16, 0.12, 0.28), Color(0.88, 0.56, 0.48)], "lava": false},
 }
 const LAVA_FRAMES: Array[String] = [
 	"res://assets/props/lava_0.png", "res://assets/props/lava_1.png", "res://assets/props/lava_2.png",
@@ -83,6 +90,7 @@ var state: State = State.PLAYING
 var time_left: float = 0.0
 var goal: Node2D
 var lava_surfaces: Array[Sprite2D] = []
+var water_zones: Array[WaterZone] = []
 var _lava_textures: Array[Texture2D] = []
 var _lava_time: float = 0.0
 
@@ -101,6 +109,7 @@ func _ready() -> void:
 	_spawn_decor()
 	_spawn_coins()
 	_spawn_goal()
+	_spawn_water()
 	_apply_theme()
 	_reset_player()
 	_setup_camera_limits()
@@ -118,6 +127,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_animate_lava(delta)
+	_update_camera_depth()
 	if state != State.PLAYING:
 		return
 	time_left = maxf(time_left - delta, 0.0)
@@ -138,14 +148,32 @@ func is_gap_column(column: int) -> bool:
 	return false
 
 
+func pool_at(column: int) -> Vector3i:
+	for pool in pools:
+		if column >= pool.x and column <= pool.y:
+			return pool
+	return Vector3i(-1, -1, 0)
+
+
+## Profundidad de la poza mas honda (0 si no hay agua).
+func max_pool_depth() -> int:
+	var deepest: int = 0
+	for pool in pools:
+		deepest = maxi(deepest, pool.z)
+	return deepest
+
+
 func _build_level() -> void:
-	# Suelo con tierra debajo, salvo en los huecos.
+	# Suelo con tierra debajo, salvo en los huecos. Si hay pozas, la tierra
+	# llega mas abajo para que el fondo y las paredes de la poza queden llenos.
+	var bottom: int = ground_row + 2 + max_pool_depth()
 	for x in range(0, level_tiles_wide):
 		if is_gap_column(x):
 			continue
-		terrain.set_cell(Vector2i(x, ground_row), SOURCE_ID, GRASS)
-		terrain.set_cell(Vector2i(x, ground_row + 1), SOURCE_ID, DIRT)
-		terrain.set_cell(Vector2i(x, ground_row + 2), SOURCE_ID, DIRT)
+		var top: int = ground_row + pool_at(x).z
+		terrain.set_cell(Vector2i(x, top), SOURCE_ID, GRASS)
+		for y in range(top + 1, bottom + 1):
+			terrain.set_cell(Vector2i(x, y), SOURCE_ID, DIRT)
 	# Plataformas de un solo sentido: se atraviesan desde abajo.
 	for platform in platforms:
 		for i in range(platform.z):
@@ -181,9 +209,21 @@ func _spawn_coins() -> void:
 func _spawn_goal() -> void:
 	_stone_block(goal_column, 1, 1)
 	goal = GOAL_SCENE.instantiate()
+	goal.beacon_mode = goal_is_beacon
 	goal.position = Vector2(goal_column * tile_size + tile_size / 2.0, (ground_row - 1) * tile_size)
 	add_child(goal)
 	goal.reached.connect(_on_goal_reached)
+
+
+func _spawn_water() -> void:
+	for pool in pools:
+		var zone: WaterZone = WaterZone.new()
+		zone.name = "Water%d" % pool.x
+		var top: float = ground_row * tile_size + 4.0
+		var rect: Rect2 = Rect2(pool.x * tile_size, top, (pool.y - pool.x + 1) * tile_size, (ground_row + pool.z) * tile_size - top)
+		add_child(zone)
+		zone.setup(rect)
+		water_zones.append(zone)
 
 
 func _setup_camera_limits() -> void:
@@ -194,6 +234,21 @@ func _setup_camera_limits() -> void:
 	camera.limit_top = 0
 	camera.limit_right = level_tiles_wide * tile_size
 	camera.limit_bottom = (ground_row + 3) * tile_size
+	# Con pozas, la camara baja suavemente solo mientras el jugador esta abajo.
+	camera.limit_smoothed = true
+
+
+## Limite inferior de la camara: en tierra se ve como siempre; bajo el agua
+## baja hasta el fondo de la poza para ver por donde se nada.
+func _update_camera_depth() -> void:
+	if pools.is_empty():
+		return
+	var camera: Camera2D = player.get_node_or_null("Camera2D")
+	if camera == null:
+		return
+	var below_ground: bool = player.global_position.y > ground_row * tile_size + 8.0
+	var rows: int = 3 + (max_pool_depth() if below_ground or player.is_swimming() else 0)
+	camera.limit_bottom = (ground_row + rows) * tile_size
 
 
 func _setup_death_zone() -> void:
@@ -202,7 +257,7 @@ func _setup_death_zone() -> void:
 	var shape: RectangleShape2D = RectangleShape2D.new()
 	shape.size = Vector2(width, 200.0)
 	death_zone.get_node("CollisionShape2D").shape = shape
-	death_zone.position = Vector2(level_tiles_wide * tile_size / 2.0, (ground_row + 9) * tile_size)
+	death_zone.position = Vector2(level_tiles_wide * tile_size / 2.0, (ground_row + 9 + max_pool_depth()) * tile_size)
 
 
 # --- Mundo tematico ------------------------------------------------------------------

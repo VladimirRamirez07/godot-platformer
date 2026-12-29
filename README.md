@@ -4,7 +4,7 @@ Juego plataformero 2D estilo Mario Bros desarrollado en Godot 4 (GDScript). Proy
 
 ## Estado del proyecto
 
-En desarrollo. Fases 0 a 10 completadas: movimiento con game feel, 5 niveles en 3 mundos tematicos (pradera, lava y cielo) con meta y tiempo limite, 5 tipos de enemigos, cinematicas de intro y final con creditos, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art, animaciones, menus, pausa, opciones y progreso guardados, selector de niveles y transiciones.
+En desarrollo. Fases 0 a 11 completadas: movimiento con game feel y nado, 7 niveles en 5 mundos tematicos (pradera, lava, cielo, lago y cumbre) con meta y tiempo limite, 6 tipos de enemigos, cinematicas de intro y final con creditos, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art, animaciones, menus, pausa, opciones y progreso guardados, selector de niveles y transiciones.
 
 ## Tecnologias
 
@@ -47,7 +47,7 @@ godot-platformer/
 
 ## Historia
 
-En lo alto de la Cumbre, un faro guiaba a los viajeros del valle hasta que una tormenta lo apago. Pip, un pequeno zorro, sale a encenderlo otra vez. La intro se ve la primera vez que se empieza el 1-1 (y se puede repetir desde el selector); al completar el ultimo nivel se desbloquea el final con los creditos. Antes de cada nivel aparece una tarjeta con el mundo, el nombre y las vidas.
+En lo alto de la Cumbre, un faro guiaba a los viajeros del valle hasta que una tormenta lo apago. Pip, un pequeno zorro, sale a encenderlo otra vez. La intro se ve la primera vez que se empieza el 1-1 (y se puede repetir desde el selector); en el ultimo nivel, La Cumbre, la meta es el propio faro, y al encenderlo se desbloquea el final con los creditos. Antes de cada nivel aparece una tarjeta con el mundo, el nombre y las vidas.
 
 Las cinematicas se escriben como secuencias de pasos (`scripts/cinematics/`): franjas de cine, subtitulos letra por letra, cambios de cielo e iluminacion, lluvia, destellos y temblor de camara. Se pueden saltar con Esc o Enter.
 
@@ -60,6 +60,8 @@ Las cinematicas se escriben como secuencias de pasos (`scripts/cinematics/`): fr
 | 1-3 | Risco | Precipicios largos que se cruzan saltando de plataforma en plataforma, murcielagos en las alturas |
 | 2-1 | Caverna de lava | Mundo de lava: huecos con lava animada, bolas de fuego que saltan, erizos y saltarines |
 | 2-2 | Reino de las nubes | Mundo del cielo: islas de nubes, puentes que se desmoronan y bandadas de murcielagos |
+| 2-3 | Lago | Pozas profundas donde se nada, peces espinosos y monedas en el fondo |
+| 2-4 | La Cumbre | Nivel final que mezcla todo; la meta es el faro, que se enciende al llegar |
 
 ### Enemigos
 
@@ -70,6 +72,11 @@ Las cinematicas se escriben como secuencias de pasos (`scripts/cinematics/`): fr
 | Erizo | Camina con puas en la espalda | No se puede pisar: hay que saltarlo |
 | Murcielago | Vuela de lado a lado subiendo y bajando | Cayendole encima |
 | Bola de fuego | Salta desde la lava cada pocos segundos | No se puede derrotar: hay que esperar el momento |
+| Pez espinoso | Nada de un lado a otro dentro de su poza | No se puede pisar: hay que esquivarlo |
+
+### Nado
+
+En las pozas el zorro nada: cae despacio, cada salto es una brazada hacia arriba y saltando cerca de la superficie sale del agua con fuerza para llegar a la orilla. La camara baja al fondo de la poza solo mientras se esta bajo el agua. Las pozas se definen en cada nivel como `(columna inicial, columna final, profundidad)`.
 
 Todos heredan de la clase base `Enemy` (`scripts/enemies/enemy.gd`), que resuelve el pisoton, el dano y el aplastado; cada tipo solo define como se mueve.
 
@@ -86,7 +93,7 @@ El juego tiene dos estilos visuales intercambiables en vivo desde el menu Opcion
 
 El fondo con parallax usa las capas de Kenney. Todos los disenos son originales o CC0; no se usan personajes ni marcas de terceros.
 
-Los mundos de lava y cielo recolorean ese arte con paletas propias (`tools/build_themes.py`), y los enemigos nuevos, la lava y los objetos son disenos propios dibujados en pixel art por script (`tools/build_enemies.py`, `tools/build_props.py`). Los assets de los estilos se regeneran con `tools/build_skins.py`, que recorta cada cuadro y lo reduce eligiendo el color dominante de cada bloque para mantener el pixel art nitido.
+Los mundos de lava, cielo, lago y cumbre recolorean ese arte con paletas propias (`tools/build_themes.py`), y los enemigos nuevos, la lava y los objetos son disenos propios dibujados en pixel art por script (`tools/build_enemies.py`, `tools/build_props.py`). Los assets de los estilos se regeneran con `tools/build_skins.py`, que recorta cada cuadro y lo reduce eligiendo el color dominante de cada bloque para mantener el pixel art nitido.
 
 ## Calidad y CI
 
@@ -111,6 +118,7 @@ godot --headless --path . --script res://tests/test_levels.gd
 godot --headless --path . --script res://tests/test_progress.gd
 godot --headless --path . --script res://tests/test_cinematics.gd
 godot --headless --path . --script res://tests/test_enemy_types.gd
+godot --headless --path . --script res://tests/test_water.gd
 ```
 
 ## Como ejecutar
@@ -141,7 +149,7 @@ godot --headless --path . --script res://tests/test_enemy_types.gd
 - Fase 8: Niveles y progresion: meta con bandera, tiempo limite, 3 niveles, selector, progreso y records guardados (completada)
 - Fase 9: Cinematicas: intro con la historia, tarjeta de presentacion de cada nivel y final con creditos (completada)
 - Fase 10: Mundos tematicos (lava y cielo) y nuevos enemigos: saltarin, erizo, murcielago y bolas de fuego (completada)
-- Fase 11: Nivel de agua con nado y nivel final
+- Fase 11: Mundo del lago con nado y peces, y nivel final La Cumbre con el faro como meta (completada)
 - Fase 12: Audio (musica, efectos y mezcla)
 - Fase 13: Exportacion a web y pulido final (README con badges, galeria de GIFs y Releases)
 
