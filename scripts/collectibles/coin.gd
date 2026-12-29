@@ -3,6 +3,7 @@ extends Area2D
 ## Moneda coleccionable: flota suavemente y suma una moneda al tocarla el jugador.
 
 @export var value: int = 1
+@export var points: int = 10
 @export var bob_height: float = 2.0
 @export var bob_speed: float = 4.0
 
@@ -28,6 +29,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	_collected = true
 	GameState.add_coin(value)
+	GameState.add_score(points)
 	set_deferred("monitoring", false)
 
 	# Pequena animacion de recoleccion antes de desaparecer.

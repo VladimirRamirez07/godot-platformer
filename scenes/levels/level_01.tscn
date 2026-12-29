@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
 [ext_resource type="TileSet" path="res://assets/tilesets/tileset.tres" id="2_tileset"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="5_spikes"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/moving_platform.tscn" id="6_moving"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/crumbling_platform.tscn" id="7_crumbling"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/walker.tscn" id="8_walker"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_death"]
 size = Vector2(2400, 200)
@@ -43,6 +44,24 @@ position = Vector2(760, 276)
 
 [node name="Crumbling2" parent="Hazards" instance=ExtResource("7_crumbling")]
 position = Vector2(1592, 228)
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Walker1" parent="Enemies" instance=ExtResource("8_walker")]
+position = Vector2(248, 313)
+
+[node name="Walker2" parent="Enemies" instance=ExtResource("8_walker")]
+position = Vector2(792, 313)
+start_direction = 1
+
+[node name="Walker3" parent="Enemies" instance=ExtResource("8_walker")]
+position = Vector2(1544, 313)
+patrol_range_tiles = 2
+
+[node name="Walker4" parent="Enemies" instance=ExtResource("8_walker")]
+position = Vector2(640, 265)
+patrol_range_tiles = 2
+start_direction = 1
 
 [node name="Coins" type="Node2D" parent="."]
 

@@ -26,6 +26,9 @@ func _initialize() -> void:
 		_finish()
 		return
 	_level = load(LEVEL_PATH).instantiate()
+	# Los enemigos se prueban aparte (test_enemies.gd): se quitan para aislar esta prueba.
+	for enemy in _level.get_node("Enemies").get_children():
+		enemy.free()
 	root.add_child(_level)
 	current_scene = _level
 	_player = _level.get_node("Player")
