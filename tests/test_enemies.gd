@@ -109,7 +109,7 @@ func _test_patrol() -> void:
 		var all_ok: bool = true
 		for enemy in _enemies:
 			var limit: float = enemy.patrol_range_tiles * TILE + TILE
-			var offset: float = absf(enemy.global_position.x - enemy.origin_x)
+			var offset: float = absf(enemy.global_position.x - enemy.origin.x)
 			var drop: float = absf(enemy.global_position.y - _start_y[enemy.name])
 			if offset > limit or drop > 2.0 or not enemy.is_on_floor():
 				_fail("%s se salio de su ruta o se cayo (desvio=%s, caida=%s)" % [enemy.name, offset, drop])
@@ -155,7 +155,7 @@ func _test_side_damage() -> void:
 		_player.global_position = Vector2(_target.global_position.x - 14.0, 300.0)
 		_player.velocity = Vector2.ZERO
 	elif _frames == 40:
-		var enemy_alive: bool = is_instance_valid(_target) and _target.state == _target.State.PATROL
+		var enemy_alive: bool = is_instance_valid(_target) and _target.state == _target.State.ACTIVE
 		if _game_state.lives == 2 and _player.is_invulnerable() and enemy_alive:
 			print("OK: tocar un enemigo de costado le hace dano al jugador")
 		else:

@@ -1,0 +1,142 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
+[ext_resource type="TileSet" path="res://assets/skins/forgegui/tileset.tres" id="2_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="5_spikes"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/moving_platform.tscn" id="6_moving"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/crumbling_platform.tscn" id="7_crumbling"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/walker.tscn" id="8_walker"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="11_pause"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/clouds.png" id="9_clouds"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hills.png" id="10_hills"]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/hopper.tscn" id="12_hopper"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/spiky.tscn" id="13_spiky"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/flyer.tscn" id="14_flyer"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/fireball.tscn" id="15_fire"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_death"]
+size = Vector2(2400, 200)
+
+[node name="Level04" type="Node2D"]
+script = ExtResource("1_level")
+level_id = "2-1"
+level_tiles_wide = 152
+time_limit = 300
+gaps = Array[Vector2i]([Vector2i(24, 28), Vector2i(52, 58), Vector2i(84, 90), Vector2i(116, 121)])
+platforms = Array[Vector3i]([Vector3i(54, 2, 3), Vector3i(86, 3, 3), Vector3i(100, 3, 4), Vector3i(105, 6, 3), Vector3i(118, 2, 2)])
+blocks = Array[Vector3i]([Vector3i(36, 2, 2), Vector3i(68, 1, 1), Vector3i(69, 2, 1), Vector3i(70, 3, 1), Vector3i(138, 1, 1), Vector3i(139, 2, 1), Vector3i(140, 3, 1), Vector3i(141, 4, 1)])
+coin_spots = Array[Vector2i]([Vector2i(8, 1), Vector2i(9, 1), Vector2i(10, 1), Vector2i(26, 4), Vector2i(37, 4), Vector2i(44, 3), Vector2i(45, 3), Vector2i(55, 4), Vector2i(56, 4), Vector2i(69, 4), Vector2i(70, 5), Vector2i(76, 1), Vector2i(77, 1), Vector2i(87, 5), Vector2i(88, 5), Vector2i(101, 4), Vector2i(102, 4), Vector2i(106, 8), Vector2i(107, 8), Vector2i(118, 4), Vector2i(119, 4), Vector2i(129, 3), Vector2i(130, 3), Vector2i(140, 5), Vector2i(141, 6)])
+bush_columns = Array[int]([])
+goal_column = 146
+theme = "lava"
+
+[node name="Background" type="Node2D" parent="."]
+
+[node name="Clouds" type="Parallax2D" parent="Background"]
+scroll_scale = Vector2(0.15, 0.05)
+repeat_size = Vector2(192, 0)
+repeat_times = 10
+
+[node name="Sprite" type="Sprite2D" parent="Background/Clouds"]
+modulate = Color(1, 1, 1, 0.75)
+position = Vector2(0, 24)
+texture = ExtResource("9_clouds")
+centered = false
+
+[node name="Hills" type="Parallax2D" parent="Background"]
+scroll_scale = Vector2(0.35, 0.1)
+repeat_size = Vector2(192, 0)
+repeat_times = 10
+
+[node name="Sprite" type="Sprite2D" parent="Background/Hills"]
+position = Vector2(0, 272)
+texture = ExtResource("10_hills")
+centered = false
+
+[node name="Decor" type="Node2D" parent="."]
+
+[node name="Terrain" type="TileMapLayer" parent="."]
+tile_set = ExtResource("2_tileset")
+
+[node name="Hazards" type="Node2D" parent="."]
+
+[node name="Spikes1" parent="Hazards" instance=ExtResource("5_spikes")]
+position = Vector2(704, 320)
+width_tiles = 2
+
+[node name="Spikes2" parent="Hazards" instance=ExtResource("5_spikes")]
+position = Vector2(2048, 320)
+width_tiles = 3
+
+[node name="Fireball1" parent="Hazards" instance=ExtResource("15_fire")]
+position = Vector2(424, 320)
+height_tiles = 3.0
+start_delay = 0.0
+
+[node name="Fireball2" parent="Hazards" instance=ExtResource("15_fire")]
+position = Vector2(920, 320)
+height_tiles = 3.0
+start_delay = 0.9
+
+[node name="Fireball3" parent="Hazards" instance=ExtResource("15_fire")]
+position = Vector2(1432, 320)
+height_tiles = 3.0
+start_delay = 1.7
+
+[node name="Fireball4" parent="Hazards" instance=ExtResource("15_fire")]
+position = Vector2(1864, 320)
+height_tiles = 2.5
+start_delay = 0.4
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Walker1" parent="Enemies" instance=ExtResource("8_walker")]
+position = Vector2(264, 313)
+patrol_range_tiles = 2
+
+[node name="Spiky1" parent="Enemies" instance=ExtResource("13_spiky")]
+position = Vector2(1064, 313)
+patrol_range_tiles = 1
+
+[node name="Hopper1" parent="Enemies" instance=ExtResource("12_hopper")]
+position = Vector2(1208, 313)
+patrol_range_tiles = 2
+
+[node name="Spiky2" parent="Enemies" instance=ExtResource("13_spiky")]
+position = Vector2(1592, 313)
+patrol_range_tiles = 2
+start_direction = 1
+
+[node name="Walker2" parent="Enemies" instance=ExtResource("8_walker")]
+position = Vector2(1624, 265)
+patrol_range_tiles = 1
+start_direction = 1
+
+[node name="Hopper2" parent="Enemies" instance=ExtResource("12_hopper")]
+position = Vector2(1736, 313)
+patrol_range_tiles = 1
+
+[node name="Flyer1" parent="Enemies" instance=ExtResource("14_flyer")]
+position = Vector2(1400, 208)
+patrol_range_tiles = 2
+
+[node name="Coins" type="Node2D" parent="."]
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(88, 272)
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(88, 272)
+
+[node name="DeathZone" type="Area2D" parent="."]
+position = Vector2(960, 460)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DeathZone"]
+shape = SubResource("RectangleShape2D_death")
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("11_pause")]

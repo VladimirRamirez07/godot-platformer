@@ -16,6 +16,8 @@ extends SceneTree
 ## 3. Enemigos justos: la patrulla de los del suelo no toca el inicio, ni la
 ##    zona de impulso o aterrizaje de un hueco o de unos pinchos.
 ## 4. La meta existe, tiene base y el nivel la incluye.
+## 5. Las bolas de fuego salen de un hueco con lava y no debajo de una
+##    plataforma (no pueden golpear a alguien parado encima sin aviso).
 
 const TILE: int = 16
 const SAFETY: float = 0.85
@@ -28,7 +30,6 @@ const PLATFORM_CLEARANCE_TILES: int = 2
 const SPAWN_CLEARANCE_TILES: int = 6
 const GAP_RUN_UP_TILES: int = 4
 const GAP_LANDING_TILES: int = 5
-const ENEMY_HALF_WIDTH: float = 8.0
 const PLATFORM_ATLAS: Vector2i = Vector2i(3, 0)
 
 var _failures: Array[String] = []
@@ -80,6 +81,7 @@ func _check_level() -> void:
 	_check_coins(id, segments, reached)
 	_check_spikes(id)
 	_check_enemies(id)
+	_check_fireballs(id)
 	if _failures.size() == before:
 		print("OK: %s es justo y alcanzable (%d superficies, meta y %d monedas alcanzables)" % [id, segments.size(), _level.coin_spots.size()])
 
@@ -267,18 +269,35 @@ func _check_enemies(id: String) -> void:
 			var s0: int = int(hazard.position.x / TILE)
 			forbidden.append([s0 - SPIKE_RUN_UP_TILES, s0 + hazard.width_tiles - 1 + SPIKE_LANDING_TILES, hazard.name])
 	for enemy in _level.get_node("Enemies").get_children():
+		# Los voladores no necesitan suelo ni siguen las reglas del suelo.
+		if not enemy.needs_ground:
+			continue
 		var column: int = int(enemy.position.x / TILE)
 		var feet_row: int = int(round((enemy.position.y + 7.0) / TILE))
 		if terrain.get_cell_source_id(Vector2i(column, feet_row)) == -1:
 			_fail("%s: %s no esta apoyado en una superficie" % [id, enemy.name])
 		if enemy.position.y < g * TILE - 20.0:
 			continue
-		var reach: float = enemy.patrol_range_tiles * TILE + ENEMY_HALF_WIDTH
+		var reach: float = enemy.patrol_reach()
 		var lo: int = int(floor((enemy.position.x - reach) / TILE))
 		var hi: int = int(floor((enemy.position.x + reach) / TILE))
 		for zone in forbidden:
 			if hi >= zone[0] and lo <= zone[1]:
 				_fail("%s: %s patrulla las columnas %d-%d, cerca de %s" % [id, enemy.name, lo, hi, zone[2]])
+
+
+func _check_fireballs(id: String) -> void:
+	var terrain: TileMapLayer = _level.get_node("Terrain")
+	for hazard in _level.get_node("Hazards").get_children():
+		if not hazard.name.begins_with("Fireball"):
+			continue
+		var column: int = int(hazard.position.x / TILE)
+		if _level.theme != "lava" or not _level.is_gap_column(column):
+			_fail("%s: %s no sale de un hueco con lava" % [id, hazard.name])
+		for y in range(_level.ground_row - 6, _level.ground_row):
+			if terrain.get_cell_source_id(Vector2i(column, y)) != -1:
+				_fail("%s: %s esta debajo de una plataforma" % [id, hazard.name])
+				break
 
 
 func _fail(message: String) -> void:

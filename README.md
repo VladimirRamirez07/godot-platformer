@@ -4,7 +4,7 @@ Juego plataformero 2D estilo Mario Bros desarrollado en Godot 4 (GDScript). Proy
 
 ## Estado del proyecto
 
-En desarrollo. Fases 0 a 9 completadas: movimiento con game feel, 3 niveles con meta y tiempo limite, cinematicas de intro y final con creditos, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art, animaciones, menus, pausa, opciones y progreso guardados, selector de niveles y transiciones.
+En desarrollo. Fases 0 a 10 completadas: movimiento con game feel, 5 niveles en 3 mundos tematicos (pradera, lava y cielo) con meta y tiempo limite, 5 tipos de enemigos, cinematicas de intro y final con creditos, monedas, vidas, puntaje, obstaculos, enemigos, arte en pixel art, animaciones, menus, pausa, opciones y progreso guardados, selector de niveles y transiciones.
 
 ## Tecnologias
 
@@ -57,7 +57,21 @@ Las cinematicas se escriben como secuencias de pasos (`scripts/cinematics/`): fr
 |---|---|---|
 | 1-1 | Pradera | Escalera de plataformas, primer hueco ancho con plataforma movil |
 | 1-2 | Colinas | Piramides de bloques, torre que se sube con una plataforma vertical, puente que se desmorona |
-| 1-3 | Cumbre | Precipicios largos que se cruzan saltando de plataforma en plataforma, enemigos en las alturas |
+| 1-3 | Risco | Precipicios largos que se cruzan saltando de plataforma en plataforma, murcielagos en las alturas |
+| 2-1 | Caverna de lava | Mundo de lava: huecos con lava animada, bolas de fuego que saltan, erizos y saltarines |
+| 2-2 | Reino de las nubes | Mundo del cielo: islas de nubes, puentes que se desmoronan y bandadas de murcielagos |
+
+### Enemigos
+
+| Enemigo | Comportamiento | Como se derrota |
+|---|---|---|
+| Escarabajo | Camina y se da vuelta en paredes, bordes y al final de su ruta | Cayendole encima |
+| Saltarin | Se agacha y salta; si el jugador esta cerca salta hacia el, sin tirarse nunca al vacio | Cayendole encima |
+| Erizo | Camina con puas en la espalda | No se puede pisar: hay que saltarlo |
+| Murcielago | Vuela de lado a lado subiendo y bajando | Cayendole encima |
+| Bola de fuego | Salta desde la lava cada pocos segundos | No se puede derrotar: hay que esperar el momento |
+
+Todos heredan de la clase base `Enemy` (`scripts/enemies/enemy.gd`), que resuelve el pisoton, el dano y el aplastado; cada tipo solo define como se mueve.
 
 Cada nivel se define con datos editables desde el inspector de Godot (huecos, plataformas, bloques, monedas y meta) en `scripts/levels/level.gd`; los obstaculos y enemigos son nodos de la escena. Al llegar a la bandera se gana un bonus segun la altura y el tiempo sobrante se convierte en puntos. El progreso (niveles desbloqueados y records) se guarda en `user://progress.cfg`.
 
@@ -72,7 +86,7 @@ El juego tiene dos estilos visuales intercambiables en vivo desde el menu Opcion
 
 El fondo con parallax usa las capas de Kenney. Todos los disenos son originales o CC0; no se usan personajes ni marcas de terceros.
 
-Los assets se regeneran con `tools/build_skins.py`, que recorta cada cuadro y lo reduce eligiendo el color dominante de cada bloque para mantener el pixel art nitido.
+Los mundos de lava y cielo recolorean ese arte con paletas propias (`tools/build_themes.py`), y los enemigos nuevos, la lava y los objetos son disenos propios dibujados en pixel art por script (`tools/build_enemies.py`, `tools/build_props.py`). Los assets de los estilos se regeneran con `tools/build_skins.py`, que recorta cada cuadro y lo reduce eligiendo el color dominante de cada bloque para mantener el pixel art nitido.
 
 ## Calidad y CI
 
@@ -96,6 +110,7 @@ godot --headless --path . --script res://tests/test_menus.gd
 godot --headless --path . --script res://tests/test_levels.gd
 godot --headless --path . --script res://tests/test_progress.gd
 godot --headless --path . --script res://tests/test_cinematics.gd
+godot --headless --path . --script res://tests/test_enemy_types.gd
 ```
 
 ## Como ejecutar
@@ -125,7 +140,7 @@ godot --headless --path . --script res://tests/test_cinematics.gd
 - Fase 7: Menu principal, pausa, opciones guardadas y transiciones con fundido (completada)
 - Fase 8: Niveles y progresion: meta con bandera, tiempo limite, 3 niveles, selector, progreso y records guardados (completada)
 - Fase 9: Cinematicas: intro con la historia, tarjeta de presentacion de cada nivel y final con creditos (completada)
-- Fase 10: Mundos tematicos: sistema de temas, nivel de lava y nivel en el cielo
+- Fase 10: Mundos tematicos (lava y cielo) y nuevos enemigos: saltarin, erizo, murcielago y bolas de fuego (completada)
 - Fase 11: Nivel de agua con nado y nivel final
 - Fase 12: Audio (musica, efectos y mezcla)
 - Fase 13: Exportacion a web y pulido final (README con badges, galeria de GIFs y Releases)
