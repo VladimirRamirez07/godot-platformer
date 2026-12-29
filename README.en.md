@@ -8,7 +8,6 @@
 7 levels across 5 worlds, cutscenes, original music, two languages and 82 automated tests.
 
 [![Validate project](https://github.com/VladimirRamirez07/godot-platformer/actions/workflows/validate.yml/badge.svg)](https://github.com/VladimirRamirez07/godot-platformer/actions/workflows/validate.yml)
-[![Publish web build](https://github.com/VladimirRamirez07/godot-platformer/actions/workflows/deploy-web.yml/badge.svg)](https://github.com/VladimirRamirez07/godot-platformer/actions/workflows/deploy-web.yml)
 [![Release](https://img.shields.io/github/v/release/VladimirRamirez07/godot-platformer?label=release&color=f9b838)](https://github.com/VladimirRamirez07/godot-platformer/releases/latest)
 [![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
 [![GDScript](https://img.shields.io/badge/GDScript-typed-355570)](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/)
@@ -17,7 +16,6 @@
 
 [Español](README.md) | **English**
 
-<a href="https://vladimirramirez07.github.io/godot-platformer/"><img src="https://img.shields.io/badge/PLAY%20IN%20YOUR%20BROWSER-f9b838?style=for-the-badge&logo=googlechrome&logoColor=1c1628" alt="Play in your browser"></a>
 <a href="https://github.com/VladimirRamirez07/godot-platformer/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD%20FOR%20WINDOWS-1c1628?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
 
 <img src="docs/media/pradera.gif" alt="Gameplay in World 1" width="720">
@@ -63,7 +61,7 @@ Pixel Leap is a portfolio project built end to end in 13 phases, each one on its
 | **Audio** | Original chiptune music per world and 15 sound effects, composed in code; master, music and effects volume |
 | **Languages** | Spanish and English, switchable instantly from Options |
 | **Styles** | Two visual styles swappable live: ForgeGUI and Kenney (CC0) |
-| **Platforms** | Browser (GitHub Pages) and Windows |
+| **Platforms** | Windows, or from the Godot editor on any system |
 
 ## Gallery
 
@@ -115,8 +113,6 @@ Pixel Leap is a portfolio project built end to end in 13 phases, each one on its
 | Fireball | Leaps out of the lava every few seconds | Wait for the right moment |
 
 ## Play or run it
-
-**In your browser:** [vladimirramirez07.github.io/godot-platformer](https://vladimirramirez07.github.io/godot-platformer/). It is published automatically on every change to `main`.
 
 **On Windows:** download `PixelLeap-<version>-windows.zip` from [Releases](https://github.com/VladimirRamirez07/godot-platformer/releases/latest), unzip it and open `PixelLeap.exe`.
 
@@ -205,10 +201,9 @@ To confirm the test catches broken levels, the platform that climbs the tower in
 | Workflow | When it runs | What it does |
 |---|---|---|
 | [`validate.yml`](.github/workflows/validate.yml) | Every PR and every push to `main` | Imports the project, runs it, looks for errors and runs every test |
-| [`deploy-web.yml`](.github/workflows/deploy-web.yml) | Every push to `main` | Exports to Web and publishes to GitHub Pages |
-| [`release-builds.yml`](.github/workflows/release-builds.yml) | When a Release is published | Exports Windows and Web builds and attaches them to the Release |
+| [`release-builds.yml`](.github/workflows/release-builds.yml) | When a Release is published | Exports the Windows build and attaches it to the Release |
 
-Godot's export templates weigh 1.3 GB; `tools/fetch_templates.py` reads the remote archive's index and downloads only the templates it needs (about 110 MB).
+Godot's export templates weigh 1.3 GB; `tools/fetch_templates.py` reads the remote archive's index and downloads only the Windows template (about 100 MB).
 
 ## Art, audio and languages
 
@@ -235,7 +230,7 @@ godot-platformer/
 ├── tools/             Art and audio generators, template download
 ├── translations/      Spanish and English strings
 ├── docs/media/        GIFs for this README
-└── .github/workflows/ Validation, web publishing and Release downloads
+└── .github/workflows/ Validation and Release downloads
 ```
 
 ## Version history
@@ -256,7 +251,7 @@ Each phase was merged through its own Pull Request and has its own [Release](htt
 | v0.10.0 | Lava and sky worlds, new enemies |
 | v0.11.0 | Lake with swimming and The Summit final level |
 | v0.12.0 | Original music and sound effects |
-| **v1.0.0** | Spanish and English, web and Windows builds |
+| **v1.0.0** | Spanish and English, Windows build |
 
 ## License and credits
 

@@ -1,4 +1,4 @@
-"""Descarga solo las plantillas de exportacion que hacen falta (Web y Windows).
+"""Descarga solo las plantillas de exportacion que hacen falta (por ejemplo Windows).
 
 Las plantillas oficiales de Godot vienen en un .tpz (zip) de 1.3 GB. Este
 script lee el indice del zip remoto y pide solo los bytes de los archivos
