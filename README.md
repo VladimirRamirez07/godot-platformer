@@ -32,7 +32,23 @@ godot-platformer/
 │   ├── audio/
 │   ├── fonts/
 │   └── tilesets/
+├── tests/               Pruebas automatizadas de jugabilidad
+├── .github/workflows/   CI: validacion automatica de PRs
 └── addons/              Plugins del editor
+```
+
+## Calidad y CI
+
+Cada Pull Request se valida automaticamente con GitHub Actions:
+
+- Importa el proyecto con Godot 4.8 en modo headless.
+- Ejecuta la escena principal y falla si aparece cualquier error.
+- Corre las pruebas de jugabilidad (`tests/`): que el jugador pueda pasar por debajo de las plataformas, subirse a ellas y reaparecer al caer.
+
+Para correr las pruebas localmente:
+
+```
+godot --headless --path . --script res://tests/test_level_01.gd
 ```
 
 ## Como ejecutar

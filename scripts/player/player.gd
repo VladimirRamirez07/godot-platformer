@@ -13,7 +13,7 @@ extends CharacterBody2D
 @export var friction: float = 1600.0
 
 @export_group("Salto")
-@export var jump_velocity: float = -360.0
+@export var jump_velocity: float = -380.0
 @export var jump_cut_multiplier: float = 0.45
 @export var gravity_up: float = 980.0
 @export var gravity_down: float = 1300.0
