@@ -16,6 +16,7 @@ const SOURCE_ID: int = 0
 const GRASS: Vector2i = Vector2i(0, 0)
 const DIRT: Vector2i = Vector2i(1, 0)
 const STONE: Vector2i = Vector2i(2, 0)
+const PLATFORM: Vector2i = Vector2i(3, 0)
 
 
 func _ready() -> void:
@@ -43,6 +44,7 @@ func _build_level() -> void:
 
 	# Plataformas en escalera: cada una esta a 3 tiles de una superficie
 	# ya alcanzable, para que TODAS se puedan alcanzar saltando.
+	# Son de un solo sentido: se atraviesan desde abajo y por debajo.
 	_platform(10, ground_row - 3, 3)
 	_platform(16, ground_row - 6, 3)
 	_platform(21, ground_row - 9, 4)
@@ -55,7 +57,7 @@ func _build_level() -> void:
 
 func _platform(start_x: int, y: int, length: int) -> void:
 	for i in range(length):
-		terrain.set_cell(Vector2i(start_x + i, y), SOURCE_ID, GRASS)
+		terrain.set_cell(Vector2i(start_x + i, y), SOURCE_ID, PLATFORM)
 
 
 func _setup_camera_limits() -> void:
