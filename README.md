@@ -8,7 +8,6 @@
 7 niveles en 5 mundos, cinemáticas, música original, dos idiomas y 82 pruebas automatizadas.
 
 [![Validar proyecto](https://github.com/VladimirRamirez07/godot-platformer/actions/workflows/validate.yml/badge.svg)](https://github.com/VladimirRamirez07/godot-platformer/actions/workflows/validate.yml)
-[![Publicar versión web](https://github.com/VladimirRamirez07/godot-platformer/actions/workflows/deploy-web.yml/badge.svg)](https://github.com/VladimirRamirez07/godot-platformer/actions/workflows/deploy-web.yml)
 [![Release](https://img.shields.io/github/v/release/VladimirRamirez07/godot-platformer?label=release&color=f9b838)](https://github.com/VladimirRamirez07/godot-platformer/releases/latest)
 [![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
 [![GDScript](https://img.shields.io/badge/GDScript-tipado-355570)](https://docs.godotengine.org/es/stable/tutorials/scripting/gdscript/)
@@ -17,7 +16,6 @@
 
 **Español** | [English](README.en.md)
 
-<a href="https://vladimirramirez07.github.io/godot-platformer/"><img src="https://img.shields.io/badge/JUGAR%20EN%20EL%20NAVEGADOR-f9b838?style=for-the-badge&logo=googlechrome&logoColor=1c1628" alt="Jugar en el navegador"></a>
 <a href="https://github.com/VladimirRamirez07/godot-platformer/releases/latest"><img src="https://img.shields.io/badge/DESCARGAR%20PARA%20WINDOWS-1c1628?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows"></a>
 
 <img src="docs/media/pradera.gif" alt="Partida en el Mundo 1" width="720">
@@ -63,7 +61,7 @@ Pixel Leap es un proyecto de portafolio construido de punta a punta en 13 fases,
 | **Audio** | Música chiptune original por mundo y 15 efectos, compuestos por código; volumen general, de música y de efectos |
 | **Idiomas** | Español e inglés, con cambio al instante desde Opciones |
 | **Estilos** | Dos estilos visuales intercambiables en vivo: ForgeGUI y Kenney (CC0) |
-| **Plataformas** | Navegador (GitHub Pages) y Windows |
+| **Plataformas** | Windows, o desde el editor de Godot en cualquier sistema |
 
 ## Galería
 
@@ -115,8 +113,6 @@ Pixel Leap es un proyecto de portafolio construido de punta a punta en 13 fases,
 | Bola de fuego | Salta desde la lava cada pocos segundos | Hay que esperar el momento |
 
 ## Cómo jugarlo o ejecutarlo
-
-**En el navegador:** [vladimirramirez07.github.io/godot-platformer](https://vladimirramirez07.github.io/godot-platformer/). Se publica automáticamente con cada cambio en `main`.
 
 **En Windows:** descarga `PixelLeap-<version>-windows.zip` desde [Releases](https://github.com/VladimirRamirez07/godot-platformer/releases/latest), descomprime y abre `PixelLeap.exe`.
 
@@ -205,10 +201,9 @@ Para confirmar que la prueba detecta niveles rotos, se le quitó a propósito al
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
 | [`validate.yml`](.github/workflows/validate.yml) | Cada PR y cada push a `main` | Importa el proyecto, lo ejecuta, busca errores y corre todas las pruebas |
-| [`deploy-web.yml`](.github/workflows/deploy-web.yml) | Cada push a `main` | Exporta a Web y publica en GitHub Pages |
-| [`release-builds.yml`](.github/workflows/release-builds.yml) | Al publicar un Release | Exporta Windows y Web y los adjunta al Release |
+| [`release-builds.yml`](.github/workflows/release-builds.yml) | Al publicar un Release | Exporta la versión de Windows y la adjunta al Release |
 
-Las plantillas de exportación de Godot pesan 1.3 GB; `tools/fetch_templates.py` lee el índice del archivo remoto y descarga solo las plantillas necesarias (unos 110 MB).
+Las plantillas de exportación de Godot pesan 1.3 GB; `tools/fetch_templates.py` lee el índice del archivo remoto y descarga solo la plantilla de Windows (unos 100 MB).
 
 ## Arte, audio e idiomas
 
@@ -235,7 +230,7 @@ godot-platformer/
 ├── tools/             Generadores de arte y audio, y descarga de plantillas
 ├── translations/      Textos en español e inglés
 ├── docs/media/        GIFs de este README
-└── .github/workflows/ Validación, publicación web y descargas de los Releases
+└── .github/workflows/ Validación y descargas de los Releases
 ```
 
 ## Historial de versiones
@@ -256,7 +251,7 @@ Cada fase se integró con su propio Pull Request y tiene su [Release](https://gi
 | v0.10.0 | Mundos de lava y cielo, nuevos enemigos |
 | v0.11.0 | Lago con nado y nivel final La Cumbre |
 | v0.12.0 | Música y efectos originales |
-| **v1.0.0** | Español e inglés, versión web y para Windows |
+| **v1.0.0** | Español e inglés, versión para Windows |
 
 ## Licencia y créditos
 
