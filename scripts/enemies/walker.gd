@@ -6,7 +6,7 @@ extends CharacterBody2D
 ## - STOMPED: el jugador le cayo encima; se aplasta, da puntos y desaparece.
 ## Si el jugador lo toca de costado o desde abajo, el jugador recibe dano.
 ## Esta en la capa de colision 2, asi no empuja ni frena al jugador: el
-## contacto se resuelve con su Hitbox.
+## contacto se resuelve con su Hitbox. Su animacion sale del estilo actual.
 
 signal stomped
 
@@ -28,7 +28,7 @@ var state: State = State.PATROL
 var direction: int = -1
 var origin_x: float = 0.0
 
-@onready var visual: Node2D = $Visual
+@onready var visual: AnimatedSprite2D = $Visual
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
 @onready var hitbox: Area2D = $Hitbox
 @onready var ledge_ray: RayCast2D = $LedgeRay
@@ -37,6 +37,8 @@ var origin_x: float = 0.0
 func _ready() -> void:
 	direction = start_direction
 	origin_x = global_position.x
+	_apply_skin()
+	SkinManager.skin_changed.connect(_on_skin_changed)
 	_update_facing()
 
 
@@ -76,7 +78,8 @@ func _should_turn() -> bool:
 
 func _update_facing() -> void:
 	ledge_ray.position.x = 8.0 * direction
-	visual.scale.x = float(direction)
+	# El arte mira a la derecha.
+	visual.flip_h = direction < 0
 
 
 func _check_player_contact() -> void:
@@ -104,9 +107,18 @@ func _get_stomped(player: Node2D) -> void:
 	hitbox.set_deferred("monitoring", false)
 
 	# Se aplasta, queda un instante y se desvanece.
+	visual.play("squashed")
 	var tween: Tween = create_tween()
-	tween.tween_property(visual, "scale", Vector2(1.3 * direction, 0.35), 0.08)
-	tween.tween_property(visual, "position:y", 4.5, 0.08)
-	tween.tween_interval(0.35)
+	tween.tween_interval(0.4)
 	tween.tween_property(visual, "modulate:a", 0.0, 0.2)
 	tween.tween_callback(queue_free)
+
+
+func _apply_skin() -> void:
+	var previous: String = visual.animation
+	visual.sprite_frames = SkinManager.frames("enemy")
+	visual.play(previous if visual.sprite_frames.has_animation(previous) else "walk")
+
+
+func _on_skin_changed(_skin_id: String) -> void:
+	_apply_skin()

@@ -59,7 +59,7 @@ func _test_jump_onto_platform() -> void:
 		Input.action_press("jump")
 	elif _frames == 90:
 		Input.action_release("jump")
-		var landed: bool = _player.is_on_floor() and absf(_player.global_position.y - 256.0) < 2.0
+		var landed: bool = _player.is_on_floor() and absf(_player.global_position.y - 260.0) < 2.0
 		if landed:
 			print("OK: atraviesa la plataforma desde abajo y aterriza encima")
 		else:

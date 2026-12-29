@@ -1,19 +1,46 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
-[ext_resource type="TileSet" path="res://assets/tilesets/tileset.tres" id="2_tileset"]
+[ext_resource type="TileSet" path="res://assets/skins/forgegui/tileset.tres" id="2_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="5_spikes"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/moving_platform.tscn" id="6_moving"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/crumbling_platform.tscn" id="7_crumbling"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/walker.tscn" id="8_walker"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/clouds.png" id="9_clouds"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hills.png" id="10_hills"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_death"]
 size = Vector2(2400, 200)
 
 [node name="Level01" type="Node2D"]
 script = ExtResource("1_level")
+
+[node name="Background" type="Node2D" parent="."]
+
+[node name="Clouds" type="Parallax2D" parent="Background"]
+scroll_scale = Vector2(0.15, 0.05)
+repeat_size = Vector2(192, 0)
+repeat_times = 10
+
+[node name="Sprite" type="Sprite2D" parent="Background/Clouds"]
+modulate = Color(1, 1, 1, 0.75)
+position = Vector2(0, 24)
+texture = ExtResource("9_clouds")
+centered = false
+
+[node name="Hills" type="Parallax2D" parent="Background"]
+scroll_scale = Vector2(0.35, 0.1)
+repeat_size = Vector2(192, 0)
+repeat_times = 10
+
+[node name="Sprite" type="Sprite2D" parent="Background/Hills"]
+position = Vector2(0, 272)
+texture = ExtResource("10_hills")
+centered = false
+
+[node name="Decor" type="Node2D" parent="."]
 
 [node name="Terrain" type="TileMapLayer" parent="."]
 tile_set = ExtResource("2_tileset")

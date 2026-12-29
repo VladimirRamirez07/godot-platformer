@@ -4,7 +4,8 @@ extends Node2D
 ## limites de la camara y maneja las vidas: caer al vacio o recibir dano de un
 ## obstaculo resta una vida; sin vidas se reinicia el nivel.
 ## Los obstaculos (pinchos, plataformas moviles y que se desmoronan) estan
-## colocados en la escena para poder ajustarlos desde el editor.
+## colocados en la escena para poder ajustarlos desde el editor. El tileset y
+## la decoracion salen del estilo visual activo (SkinManager).
 
 @export var tile_size: int = 16
 @export var level_tiles_wide: int = 120
@@ -15,6 +16,7 @@ extends Node2D
 @onready var spawn_point: Marker2D = $SpawnPoint
 @onready var death_zone: Area2D = $DeathZone
 @onready var coins_root: Node2D = $Coins
+@onready var decor_root: Node2D = $Decor
 
 const COIN_SCENE: PackedScene = preload("res://scenes/collectibles/coin.tscn")
 
@@ -26,7 +28,10 @@ const PLATFORM: Vector2i = Vector2i(3, 0)
 
 
 func _ready() -> void:
+	terrain.tile_set = SkinManager.tileset()
+	SkinManager.skin_changed.connect(_on_skin_changed)
 	_build_level()
+	_spawn_decor()
 	_spawn_coins()
 	_reset_player()
 	_setup_camera_limits()
@@ -66,6 +71,22 @@ func _build_level() -> void:
 func _platform(start_x: int, y: int, length: int) -> void:
 	for i in range(length):
 		terrain.set_cell(Vector2i(start_x + i, y), SOURCE_ID, PLATFORM)
+
+
+func _spawn_decor() -> void:
+	# Arbustos decorativos sobre el suelo (no tienen colision).
+	var columns: Array[int] = [3, 14, 33, 44, 52, 68, 79, 96, 116]
+	for column in columns:
+		var bush: Sprite2D = Sprite2D.new()
+		bush.texture = SkinManager.texture("bush")
+		bush.position = Vector2(column * tile_size + tile_size / 2.0, (ground_row - 1) * tile_size + tile_size / 2.0)
+		decor_root.add_child(bush)
+
+
+func _on_skin_changed(_skin_id: String) -> void:
+	terrain.tile_set = SkinManager.tileset()
+	for bush in decor_root.get_children():
+		bush.texture = SkinManager.texture("bush")
 
 
 func _spawn_coins() -> void:

@@ -3,17 +3,33 @@
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(24, 32)
+size = Vector2(16, 24)
 
 [node name="Player" type="CharacterBody2D" groups=["player"]]
 script = ExtResource("1_player")
 
-[node name="Body" type="Polygon2D" parent="."]
-color = Color(0.937255, 0.278431, 0.435294, 1)
-polygon = PackedVector2Array(-12, -16, 12, -16, 12, 16, -12, 16)
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, 12)
+offset = Vector2(0, -12)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
+
+[node name="Dust" type="CPUParticles2D" parent="."]
+position = Vector2(0, 12)
+emitting = false
+amount = 8
+lifetime = 0.35
+one_shot = true
+explosiveness = 0.9
+direction = Vector2(0, -1)
+spread = 75.0
+gravity = Vector2(0, 220)
+initial_velocity_min = 20.0
+initial_velocity_max = 55.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color = Color(0.94, 0.9, 0.82, 0.85)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position_smoothing_enabled = true
