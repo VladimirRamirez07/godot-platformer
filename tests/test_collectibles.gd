@@ -20,6 +20,7 @@ var _failures: Array[String] = []
 
 
 func _initialize() -> void:
+	root.get_node("Settings").save_enabled = false
 	_game_state = root.get_node_or_null("GameState")
 	if _game_state == null:
 		_fail("no se encontro el autoload GameState")
@@ -90,7 +91,8 @@ func _test_game_over() -> void:
 	if _frames == 1:
 		_game_state.lives = 1
 		_place_player(Vector2(448, 300))
-	elif _frames == 90:
+	elif _frames == 150:
+		# El reinicio usa un fundido (SceneRouter), por eso se espera mas.
 		var reloaded: bool = not is_instance_valid(_level) and current_scene != null
 		var coins_back: int = current_scene.get_node("Coins").get_child_count() if reloaded else -1
 		if reloaded and _game_state.lives == 3 and _game_state.coins == 0 and coins_back == EXPECTED_COINS:
