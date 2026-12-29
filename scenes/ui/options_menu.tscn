@@ -30,9 +30,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -150.0
-offset_top = -92.0
+offset_top = -106.0
 offset_right = 150.0
-offset_bottom = 92.0
+offset_bottom = 106.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -95,6 +95,16 @@ custom_minimum_size = Vector2(36, 0)
 layout_mode = 2
 text = "80%"
 horizontal_alignment = 2
+
+[node name="ProgressLabel" type="Label" parent="Panel/VBox/Grid"]
+layout_mode = 2
+text = "Progreso"
+
+[node name="EraseButton" type="Button" parent="Panel/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Borrar progreso"
 
 [node name="BackButton" type="Button" parent="Panel/VBox"]
 unique_name_in_owner = true

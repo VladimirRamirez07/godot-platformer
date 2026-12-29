@@ -53,6 +53,9 @@ var _was_on_floor: bool = true
 var _facing: int = 1
 var _squash_tween: Tween
 
+## Con false el jugador ignora el teclado (al llegar a la meta) y no recibe dano.
+var controls_enabled: bool = true
+
 
 func _ready() -> void:
 	_apply_skin()
@@ -66,7 +69,9 @@ func is_invulnerable() -> bool:
 func _physics_process(delta: float) -> void:
 	_update_timers(delta)
 	_apply_gravity(delta)
-	if _knockback_timer <= 0.0:
+	if not controls_enabled:
+		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+	elif _knockback_timer <= 0.0:
 		_handle_jump()
 		_handle_horizontal(delta)
 	move_and_slide()
@@ -85,7 +90,7 @@ func _process(_delta: float) -> void:
 ## Recibe dano desde una posicion: empuja al jugador en sentido contrario
 ## y lo deja invulnerable un momento. Ignora golpes durante la invulnerabilidad.
 func take_damage(source_position: Vector2) -> void:
-	if is_invulnerable():
+	if is_invulnerable() or not controls_enabled:
 		return
 	_invulnerable_timer = invulnerability_time
 	_knockback_timer = knockback_lock_time
@@ -111,6 +116,7 @@ func reset_state() -> void:
 	_knockback_timer = 0.0
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
+	controls_enabled = true
 	modulate.a = 1.0
 
 
@@ -128,7 +134,7 @@ func _update_timers(delta: float) -> void:
 	else:
 		_coyote_timer -= delta
 
-	if Input.is_action_just_pressed("jump"):
+	if controls_enabled and Input.is_action_just_pressed("jump"):
 		_jump_buffer_timer = jump_buffer_time
 	else:
 		_jump_buffer_timer -= delta

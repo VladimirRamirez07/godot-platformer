@@ -1,0 +1,295 @@
+extends SceneTree
+
+## Pruebas de diseno de TODOS los niveles (se ejecutan en CI).
+## Uso: godot --headless --path . --script res://tests/test_levels.gd
+##
+## Para cada nivel de Progress.LEVELS:
+## 1. Alcanzabilidad: se arma un grafo de superficies donde pararse (suelo,
+##    plataformas, bloques, plataformas moviles y que se desmoronan) y se une
+##    cada par de superficies si el salto real del jugador (con su velocidad,
+##    fuerza de salto y gravedad, y un margen de seguridad) llega de una a otra
+##    sin atravesar bloques solidos mas altos que el camino.
+##    Desde el punto de inicio tienen que poder alcanzarse la meta y TODAS las
+##    monedas.
+## 2. Pinchos justos: suelo para tomar impulso antes y para aterrizar despues,
+##    y ninguna plataforma encima o muy cerca.
+## 3. Enemigos justos: la patrulla de los del suelo no toca el inicio, ni la
+##    zona de impulso o aterrizaje de un hueco o de unos pinchos.
+## 4. La meta existe, tiene base y el nivel la incluye.
+
+const TILE: int = 16
+const SAFETY: float = 0.85
+const RISE_MARGIN: float = 0.9
+const COIN_REACH_TILES: int = 6
+const COIN_SIDE_TILES: int = 3
+const SPIKE_RUN_UP_TILES: int = 4
+const SPIKE_LANDING_TILES: int = 6
+const PLATFORM_CLEARANCE_TILES: int = 2
+const SPAWN_CLEARANCE_TILES: int = 6
+const GAP_RUN_UP_TILES: int = 4
+const GAP_LANDING_TILES: int = 5
+const ENEMY_HALF_WIDTH: float = 8.0
+const PLATFORM_ATLAS: Vector2i = Vector2i(3, 0)
+
+var _failures: Array[String] = []
+var _index: int = 0
+var _level: Node
+var _frames: int = 0
+var _physics: Dictionary = {}
+## Fila mas alta con un bloque solido (no plataformas de un solo sentido) por columna.
+var _column_top: Dictionary = {}
+
+
+func _initialize() -> void:
+	root.get_node("Settings").save_enabled = false
+	root.get_node("Progress").save_enabled = false
+	var player: Node = load("res://scenes/player/player.tscn").instantiate()
+	_physics = {
+		"speed": player.speed,
+		"jump": -player.jump_velocity,
+		"g_up": player.gravity_up,
+		"g_down": player.gravity_down,
+	}
+	player.free()
+
+
+func _process(_delta: float) -> bool:
+	_frames += 1
+	if _frames == 1:
+		var levels: Array = root.get_node("Progress").LEVELS
+		if _index >= levels.size():
+			_finish()
+			return false
+		_level = load(levels[_index]["path"]).instantiate()
+		root.add_child(_level)
+		# Se revisa enseguida, con los enemigos y plataformas en su posicion inicial.
+		_check_level()
+	elif _frames == 3:
+		_level.queue_free()
+		_index += 1
+		_frames = 0
+	return false
+
+
+func _check_level() -> void:
+	var id: String = _level.level_id
+	var before: int = _failures.size()
+	var segments: Array[Dictionary] = _build_segments()
+	var reached: Array[int] = _reachable(segments)
+	_check_goal(id, segments, reached)
+	_check_coins(id, segments, reached)
+	_check_spikes(id)
+	_check_enemies(id)
+	if _failures.size() == before:
+		print("OK: %s es justo y alcanzable (%d superficies, meta y %d monedas alcanzables)" % [id, segments.size(), _level.coin_spots.size()])
+
+
+# --- Superficies ---------------------------------------------------------------
+
+func _spike_columns() -> Dictionary:
+	var columns: Dictionary = {}
+	for hazard in _level.get_node("Hazards").get_children():
+		if hazard.name.begins_with("Spikes"):
+			var start: int = int(hazard.position.x / TILE)
+			for c in range(start, start + hazard.width_tiles):
+				columns[c] = true
+	return columns
+
+
+func _build_segments() -> Array[Dictionary]:
+	var terrain: TileMapLayer = _level.get_node("Terrain")
+	var spikes: Dictionary = _spike_columns()
+	var segments: Array[Dictionary] = []
+	var g: int = _level.ground_row
+	_column_top.clear()
+	for x in range(_level.level_tiles_wide):
+		for row in range(g - 14, g + 3):
+			var cell: int = terrain.get_cell_source_id(Vector2i(x, row))
+			if cell != -1 and terrain.get_cell_atlas_coords(Vector2i(x, row)) != PLATFORM_ATLAS:
+				_column_top[x] = row
+				break
+	for row in range(g - 14, g + 1):
+		var open: Dictionary = {}
+		for x in range(-1, _level.level_tiles_wide + 1):
+			var standable: bool = x >= 0 and x < _level.level_tiles_wide \
+				and terrain.get_cell_source_id(Vector2i(x, row)) != -1 \
+				and terrain.get_cell_source_id(Vector2i(x, row - 1)) == -1 \
+				and not (row == g and spikes.has(x))
+			if standable and open.is_empty():
+				open = {"row": row, "x0": x, "x1": x, "group": -1}
+			elif standable:
+				open["x1"] = x
+			elif not open.is_empty():
+				segments.append(open)
+				open = {}
+	# Plataformas moviles (muestras a lo largo del recorrido, unidas entre si)
+	# y plataformas que se desmoronan.
+	var group: int = 0
+	for hazard in _level.get_node("Hazards").get_children():
+		if hazard.name.begins_with("MovingPlatform"):
+			group += 1
+			for t in [0.0, 0.5, 1.0]:
+				segments.append(_platform_segment(hazard, hazard.position + hazard.travel * t, group))
+		elif hazard.name.begins_with("Crumbling"):
+			segments.append(_platform_segment(hazard, hazard.position, -1))
+	return segments
+
+
+func _platform_segment(hazard: Node2D, pos: Vector2, group: int) -> Dictionary:
+	var half: float = hazard.width_tiles * TILE / 2.0
+	var x0: int = int(floor((pos.x - half) / TILE))
+	return {"row": int(round((pos.y - 4.0) / TILE)), "x0": x0, "x1": x0 + hazard.width_tiles - 1, "group": group}
+
+
+## Distancia horizontal maxima (en tiles libres entre bordes) para un salto que
+## termina dy tiles mas arriba (dy negativo = mas abajo). -1 si no llega.
+func _max_gap_tiles(dy: int) -> int:
+	var h_max: float = _physics["jump"] * _physics["jump"] / (2.0 * _physics["g_up"])
+	var rise: float = dy * TILE
+	if rise > h_max * RISE_MARGIN:
+		return -1
+	var t_up: float = _physics["jump"] / _physics["g_up"]
+	var t_down: float = sqrt(2.0 * (h_max - rise) / _physics["g_down"])
+	return int(floor(_physics["speed"] * (t_up + t_down) * SAFETY / TILE))
+
+
+func _can_reach(a: Dictionary, b: Dictionary) -> bool:
+	if a["group"] != -1 and a["group"] == b["group"]:
+		return true
+	var gap: int = maxi(b["x0"] - a["x1"] - 1, a["x0"] - b["x1"] - 1)
+	var limit: int = _max_gap_tiles(a["row"] - b["row"])
+	if limit < 0 or gap > limit:
+		return false
+	# Un bloque solido en medio, mas alto que la menor de las dos superficies,
+	# corta el salto (no se puede atravesar una torre).
+	var lowest_row: int = mini(a["row"], b["row"])
+	var from_x: int = mini(a["x1"], b["x1"]) + 1
+	var to_x: int = maxi(a["x0"], b["x0"]) - 1
+	for x in range(from_x, to_x + 1):
+		if _column_top.has(x) and _column_top[x] < lowest_row:
+			return false
+	return true
+
+
+func _reachable(segments: Array[Dictionary]) -> Array[int]:
+	var spawn_col: int = int(_level.get_node("SpawnPoint").position.x / TILE)
+	var start: int = -1
+	for i in range(segments.size()):
+		var s: Dictionary = segments[i]
+		if s["row"] == _level.ground_row and spawn_col >= s["x0"] and spawn_col <= s["x1"]:
+			start = i
+	if start == -1:
+		_fail("%s: el punto de inicio no tiene suelo" % _level.level_id)
+		return []
+	var reached: Array[int] = [start]
+	var queue: Array[int] = [start]
+	while not queue.is_empty():
+		var current: int = queue.pop_front()
+		for j in range(segments.size()):
+			if not reached.has(j) and _can_reach(segments[current], segments[j]):
+				reached.append(j)
+				queue.append(j)
+	return reached
+
+
+# --- Reglas --------------------------------------------------------------------
+
+func _check_goal(id: String, segments: Array[Dictionary], reached: Array[int]) -> void:
+	var goal_col: int = _level.goal_column
+	if _level.goal == null or goal_col >= _level.level_tiles_wide - 2:
+		_fail("%s: la meta no existe o esta pegada al borde del nivel" % id)
+		return
+	for i in reached:
+		var s: Dictionary = segments[i]
+		if s["x0"] <= goal_col - 1 and s["x1"] >= goal_col - 1:
+			return
+	_fail("%s: la meta (columna %d) no se puede alcanzar desde el inicio" % [id, goal_col])
+
+
+func _check_coins(id: String, segments: Array[Dictionary], reached: Array[int]) -> void:
+	for spot in _level.coin_spots:
+		var row: int = _level.ground_row - spot.y
+		var ok: bool = false
+		for i in reached:
+			var s: Dictionary = segments[i]
+			var height: int = s["row"] - row
+			if height >= 1 and height <= COIN_REACH_TILES and spot.x >= s["x0"] - COIN_SIDE_TILES and spot.x <= s["x1"] + COIN_SIDE_TILES:
+				ok = true
+				break
+		if not ok:
+			_fail("%s: la moneda en (%d, %d) no se puede alcanzar" % [id, spot.x, spot.y])
+
+
+func _check_spikes(id: String) -> void:
+	var terrain: TileMapLayer = _level.get_node("Terrain")
+	var g: int = _level.ground_row
+	for spike in _level.get_node("Hazards").get_children():
+		if not spike.name.begins_with("Spikes"):
+			continue
+		var start: int = int(spike.position.x / TILE)
+		var finish: int = start + spike.width_tiles - 1
+		for x in range(start - SPIKE_RUN_UP_TILES, finish + SPIKE_LANDING_TILES + 1):
+			var solid_ground: bool = terrain.get_cell_source_id(Vector2i(x, g)) != -1 and terrain.get_cell_source_id(Vector2i(x, g - 1)) == -1
+			if not solid_ground:
+				_fail("%s: %s no deja suelo libre para impulso y aterrizaje (columna %d)" % [id, spike.name, x])
+				break
+		var lo: int = start - PLATFORM_CLEARANCE_TILES
+		var hi: int = finish + PLATFORM_CLEARANCE_TILES
+		for x in range(lo, hi + 1):
+			for y in range(g - 10, g):
+				if terrain.get_cell_atlas_coords(Vector2i(x, y)) == PLATFORM_ATLAS:
+					_fail("%s: %s tiene una plataforma encima o muy cerca (columna %d)" % [id, spike.name, x])
+		for hazard in _level.get_node("Hazards").get_children():
+			if hazard.name.begins_with("Crumbling") or hazard.name.begins_with("MovingPlatform"):
+				var half: float = hazard.width_tiles * TILE / 2.0
+				var travel: Vector2 = hazard.travel if hazard.name.begins_with("MovingPlatform") else Vector2.ZERO
+				var h_lo: int = int((minf(hazard.position.x, hazard.position.x + travel.x) - half) / TILE)
+				var h_hi: int = int((maxf(hazard.position.x, hazard.position.x + travel.x) + half - 1.0) / TILE)
+				if h_hi >= lo and h_lo <= hi:
+					_fail("%s: %s tiene la plataforma %s encima o muy cerca" % [id, spike.name, hazard.name])
+
+
+func _check_enemies(id: String) -> void:
+	var terrain: TileMapLayer = _level.get_node("Terrain")
+	var g: int = _level.ground_row
+	var spawn_tile: int = int(_level.get_node("SpawnPoint").position.x / TILE)
+	var forbidden: Array = [[0, spawn_tile + SPAWN_CLEARANCE_TILES, "el inicio"]]
+	var gap_start: int = -1
+	for x in range(0, _level.level_tiles_wide + 1):
+		var has_ground: bool = x < _level.level_tiles_wide and terrain.get_cell_source_id(Vector2i(x, g)) != -1
+		if not has_ground and gap_start == -1:
+			gap_start = x
+		elif has_ground and gap_start != -1:
+			forbidden.append([gap_start - GAP_RUN_UP_TILES, x - 1 + GAP_LANDING_TILES, "el hueco %d-%d" % [gap_start, x - 1]])
+			gap_start = -1
+	for hazard in _level.get_node("Hazards").get_children():
+		if hazard.name.begins_with("Spikes"):
+			var s0: int = int(hazard.position.x / TILE)
+			forbidden.append([s0 - SPIKE_RUN_UP_TILES, s0 + hazard.width_tiles - 1 + SPIKE_LANDING_TILES, hazard.name])
+	for enemy in _level.get_node("Enemies").get_children():
+		var column: int = int(enemy.position.x / TILE)
+		var feet_row: int = int(round((enemy.position.y + 7.0) / TILE))
+		if terrain.get_cell_source_id(Vector2i(column, feet_row)) == -1:
+			_fail("%s: %s no esta apoyado en una superficie" % [id, enemy.name])
+		if enemy.position.y < g * TILE - 20.0:
+			continue
+		var reach: float = enemy.patrol_range_tiles * TILE + ENEMY_HALF_WIDTH
+		var lo: int = int(floor((enemy.position.x - reach) / TILE))
+		var hi: int = int(floor((enemy.position.x + reach) / TILE))
+		for zone in forbidden:
+			if hi >= zone[0] and lo <= zone[1]:
+				_fail("%s: %s patrulla las columnas %d-%d, cerca de %s" % [id, enemy.name, lo, hi, zone[2]])
+
+
+func _fail(message: String) -> void:
+	_failures.append(message)
+	printerr("FALLO: " + message)
+
+
+func _finish() -> void:
+	if _failures.is_empty():
+		print("Todas las pruebas de niveles pasaron.")
+		quit(0)
+	else:
+		printerr("%d problema(s) de diseno en los niveles." % _failures.size())
+		quit(1)

@@ -1,0 +1,93 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/level_select.gd" id="1_select"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/clouds.png" id="2_clouds"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hills.png" id="3_hills"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="4_theme"]
+
+[node name="LevelSelect" type="Node2D"]
+script = ExtResource("1_select")
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Color" type="ColorRect" parent="Sky"]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.529412, 0.807843, 0.921569, 1)
+
+[node name="Background" type="Node2D" parent="."]
+
+[node name="Clouds" type="Parallax2D" parent="Background"]
+repeat_size = Vector2(192, 0)
+autoscroll = Vector2(-6, 0)
+repeat_times = 6
+
+[node name="Sprite" type="Sprite2D" parent="Background/Clouds"]
+modulate = Color(1, 1, 1, 0.75)
+position = Vector2(96, 24)
+texture = ExtResource("2_clouds")
+
+[node name="Hills" type="Parallax2D" parent="Background"]
+repeat_size = Vector2(192, 0)
+autoscroll = Vector2(-10, 0)
+repeat_times = 6
+
+[node name="Sprite" type="Sprite2D" parent="Background/Hills"]
+position = Vector2(96, 312)
+texture = ExtResource("3_hills")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("4_theme")
+
+[node name="Title" type="Label" parent="UI/Root"]
+layout_mode = 0
+offset_top = 40.0
+offset_right = 640.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.09, 0.17, 1)
+theme_override_colors/font_shadow_color = Color(0.86, 0.45, 0.12, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 10
+theme_override_constants/shadow_outline_size = 10
+theme_override_font_sizes/font_size = 30
+text = "SELECCIONA UN NIVEL"
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="UI/Root"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 60.0
+offset_top = 110.0
+offset_right = 580.0
+offset_bottom = 228.0
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="BackButton" type="Button" parent="UI/Root"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 260.0
+offset_top = 256.0
+offset_right = 380.0
+offset_bottom = 280.0
+text = "Volver"
+
+[node name="Hint" type="Label" parent="UI/Root"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 340.0
+offset_right = 630.0
+offset_bottom = 356.0
+theme_override_font_sizes/font_size = 10
+text = "Flechas: elegir    Enter o Espacio: jugar    Esc: volver"

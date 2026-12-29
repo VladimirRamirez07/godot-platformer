@@ -28,6 +28,7 @@ var _seen_fall: bool = false
 
 func _initialize() -> void:
 	root.get_node("Settings").save_enabled = false
+	root.get_node("Progress").save_enabled = false
 	_skins = root.get_node("SkinManager")
 	_skins.set_skin(_skins.DEFAULT_SKIN)
 	_level = load(LEVEL_PATH).instantiate()

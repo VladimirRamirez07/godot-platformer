@@ -32,6 +32,7 @@ var _failures: Array[String] = []
 
 func _initialize() -> void:
 	root.get_node("Settings").save_enabled = false
+	root.get_node("Progress").save_enabled = false
 	_game_state = root.get_node("GameState")
 	_level = load(LEVEL_PATH).instantiate()
 	# Los enemigos se prueban aparte (test_enemies.gd): se quitan para aislar esta prueba.
