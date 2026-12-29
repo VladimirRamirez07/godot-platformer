@@ -26,11 +26,11 @@ func _ready() -> void:
 
 
 func _build_level() -> void:
-	# Columnas sin suelo (vacios para caer).
+	# Columnas sin suelo (vacios para caer y volver a aparecer).
 	var gap_columns: Dictionary = {}
-	for c in range(25, 29):
+	for c in range(26, 30):
 		gap_columns[c] = true
-	for c in range(60, 64):
+	for c in range(58, 62):
 		gap_columns[c] = true
 
 	# Suelo con tierra debajo.
@@ -41,17 +41,16 @@ func _build_level() -> void:
 		terrain.set_cell(Vector2i(x, ground_row + 1), SOURCE_ID, DIRT)
 		terrain.set_cell(Vector2i(x, ground_row + 2), SOURCE_ID, DIRT)
 
-	# Plataformas flotantes.
-	_platform(14, ground_row - 4, 4)
-	_platform(34, ground_row - 5, 5)
-	_platform(50, ground_row - 3, 3)
-	_platform(72, ground_row - 6, 4)
-	_platform(92, ground_row - 4, 6)
-
-	# Paredes de piedra en los extremos.
-	for y in range(ground_row - 10, ground_row + 3):
-		terrain.set_cell(Vector2i(0, y), SOURCE_ID, STONE)
-		terrain.set_cell(Vector2i(level_tiles_wide - 1, y), SOURCE_ID, STONE)
+	# Plataformas en escalera: cada una esta a 3 tiles de una superficie
+	# ya alcanzable, para que TODAS se puedan alcanzar saltando.
+	_platform(10, ground_row - 3, 3)
+	_platform(16, ground_row - 6, 3)
+	_platform(21, ground_row - 9, 4)
+	_platform(38, ground_row - 3, 4)
+	_platform(46, ground_row - 3, 3)
+	_platform(70, ground_row - 3, 4)
+	_platform(90, ground_row - 3, 5)
+	_platform(98, ground_row - 6, 3)
 
 
 func _platform(start_x: int, y: int, length: int) -> void:
