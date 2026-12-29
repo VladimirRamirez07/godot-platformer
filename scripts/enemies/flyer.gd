@@ -14,6 +14,8 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	needs_ground = false
+	# Es delgado: el pisoton cuenta aunque el jugador lo toque mas abajo.
+	stomp_margin = 5.0
 	super._ready()
 	_time = randf() * TAU
 

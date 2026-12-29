@@ -21,12 +21,12 @@ enum State { ACTIVE, STOMPED }
 const TILE: int = 16
 const GRAVITY: float = 1300.0
 const MAX_FALL_SPEED: float = 600.0
-## Cuanto mas arriba que el enemigo tiene que estar el jugador para que cuente
-## como pisoton (y no como choque de costado).
-const STOMP_HEIGHT_MARGIN: float = 12.0
 
 ## Se puede derrotar cayendole encima.
 var stompable: bool = true
+## Cuanto mas arriba que el enemigo tiene que estar el jugador para que cuente
+## como pisoton (y no como choque de costado). Los enemigos delgados usan menos.
+var stomp_margin: float = 12.0
 ## Camina o salta sobre una superficie (los voladores no).
 var needs_ground: bool = true
 
@@ -109,7 +109,7 @@ func _check_player_contact() -> void:
 
 func _is_stomp(player: Node2D) -> bool:
 	var falling: bool = player.velocity.y > 0.0
-	var above: bool = player.global_position.y < global_position.y - STOMP_HEIGHT_MARGIN
+	var above: bool = player.global_position.y < global_position.y - stomp_margin
 	return falling and above
 
 

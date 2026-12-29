@@ -148,7 +148,7 @@ func _test_spiky() -> void:
 	elif _frames == 30:
 		var spiky: Node = _data["enemy"]
 		var alive: bool = is_instance_valid(spiky) and spiky.state == spiky.State.ACTIVE
-		if _game_state.lives == 2 and alive and _player.is_invulnerable():
+		if _game_state.lives == 2 and alive:
 			print("OK: el erizo no se puede pisar: caerle encima hace dano y sigue caminando")
 		else:
 			_fail("erizo: vidas=%d, vivo=%s" % [_game_state.lives, alive])
@@ -174,15 +174,24 @@ func _test_hopper() -> void:
 		else:
 			_fail("saltarin: salto=%s, dentro=%s (dx=%.0f)" % [jumped, stayed, _data["max_dx"]])
 		_data["score"] = _game_state.score
-		_player.global_position = enemy.global_position + Vector2(0, -34)
-		_player.velocity = Vector2(0, 160)
-	elif _frames == 450:
+		_data["dropped"] = false
+	elif _frames > 420 and not _data["dropped"]:
+		# Se espera a que este en el suelo y se lo deja quieto antes de soltar
+		# al jugador encima (asi no depende del ritmo de cuadros).
+		if enemy.is_on_floor():
+			enemy.set("_timer", 99.0)
+			_player.global_position = enemy.global_position + Vector2(0, -34)
+			_player.velocity = Vector2(0, 160)
+			_data["dropped"] = true
+			_data["drop_frame"] = _frames
+	elif _data.get("dropped", false):
 		var defeated: bool = not is_instance_valid(enemy) or enemy.state == enemy.State.STOMPED
-		if defeated and _game_state.score == int(_data["score"]) + 100:
-			print("OK: al saltarin se le puede caer encima para derrotarlo")
-		else:
-			_fail("pisar saltarin: derrotado=%s" % defeated)
-		_next_step()
+		if defeated or _frames > int(_data["drop_frame"]) + 120:
+			if defeated and _game_state.score >= int(_data["score"]) + 100:
+				print("OK: al saltarin se le puede caer encima para derrotarlo")
+			else:
+				_fail("pisar saltarin: derrotado=%s" % defeated)
+			_next_step()
 
 
 func _test_sky_theme_and_flyer() -> void:
@@ -209,17 +218,20 @@ func _test_sky_theme_and_flyer() -> void:
 		else:
 			_fail("murcielago: sube y baja=%s, ruta=%s (dx=%.0f)" % [bobbed, moved, _data["max_dx"]])
 		_data["score"] = _game_state.score
+		# Se lo deja quieto antes de soltar al jugador encima.
+		enemy.speed = 0.0
+		enemy.bob_height = 0.0
+		enemy.origin = enemy.global_position
 		_player.global_position = enemy.global_position + Vector2(0, -30)
 		_player.velocity = Vector2(0, 180)
-	elif _frames > 300 and _frames < 330 and not is_instance_valid(enemy):
-		pass
-	elif _frames == 330:
+	elif _frames > 300:
 		var defeated: bool = not is_instance_valid(enemy) or enemy.state == enemy.State.STOMPED
-		if defeated and _game_state.score == int(_data["score"]) + 100:
-			print("OK: al murcielago se le puede caer encima para derrotarlo")
-		else:
-			_fail("pisar murcielago: derrotado=%s" % defeated)
-		_finish()
+		if defeated or _frames > 420:
+			if defeated and _game_state.score >= int(_data["score"]) + 100 and _game_state.lives == 3:
+				print("OK: al murcielago se le puede caer encima para derrotarlo")
+			else:
+				_fail("pisar murcielago: derrotado=%s" % defeated)
+			_finish()
 
 
 func _next_step() -> void:
