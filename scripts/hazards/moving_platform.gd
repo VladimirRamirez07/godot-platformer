@@ -9,17 +9,18 @@ extends AnimatableBody2D
 
 const TILE: int = 16
 const THICKNESS: float = 8.0
-const BODY_COLOR: Color = Color(0.627451, 0.431373, 0.25098, 1)
 
 var _start: Vector2
 var _time: float = 0.0
+var _visual: Node2D
 
 
 func _ready() -> void:
 	_start = position
 	var width: float = width_tiles * TILE
-	PlatformVisual.build(self, width, THICKNESS, BODY_COLOR)
+	_visual = PlatformVisual.build(self, width, THICKNESS, "platform")
 	PlatformVisual.add_one_way_collision(self, width, THICKNESS)
+	SkinManager.skin_changed.connect(_on_skin_changed)
 
 
 func _physics_process(delta: float) -> void:
@@ -27,3 +28,7 @@ func _physics_process(delta: float) -> void:
 	# Ida y vuelta con aceleracion y frenado suaves (coseno).
 	var t: float = 0.5 - 0.5 * cos(_time * TAU / duration)
 	position = _start + travel * t
+
+
+func _on_skin_changed(_skin_id: String) -> void:
+	PlatformVisual.retexture(_visual, "platform")

@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
-[ext_resource type="Texture2D" path="res://assets/sprites/coin.png" id="2_coin"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -18,10 +17,11 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Icon" type="TextureRect" parent="Stats/Coins"]
-custom_minimum_size = Vector2(12, 12)
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
-texture = ExtResource("2_coin")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="Stats/Coins"]
 layout_mode = 2
@@ -33,11 +33,12 @@ text = "x 0"
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Icon" type="ColorRect" parent="Stats/Lives"]
-custom_minimum_size = Vector2(9, 12)
+[node name="Icon" type="TextureRect" parent="Stats/Lives"]
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
-color = Color(0.937255, 0.278431, 0.435294, 1)
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="Stats/Lives"]
 layout_mode = 2
@@ -70,9 +71,20 @@ horizontal_alignment = 2
 [node name="Hint" type="Label" parent="."]
 offset_left = 10.0
 offset_top = 340.0
+offset_right = 400.0
+offset_bottom = 356.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "Fase 6 - Arte y animacion. Presiona Tab para comparar estilos."
+
+[node name="Style" type="Label" parent="."]
+offset_left = 400.0
+offset_top = 340.0
 offset_right = 630.0
 offset_bottom = 356.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 10
-text = "Fase 5 - Saltales encima a los escarabajos para derrotarlos. De costado te hacen dano."
+text = "Estilo: ForgeGUI"
+horizontal_alignment = 2

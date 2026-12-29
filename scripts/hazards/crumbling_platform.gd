@@ -12,7 +12,6 @@ signal restored
 
 const TILE: int = 16
 const THICKNESS: float = 8.0
-const BODY_COLOR: Color = Color(0.552941, 0.45098, 0.4, 1)
 
 var is_fallen: bool = false
 var _triggered: bool = false
@@ -23,7 +22,8 @@ var _detector: Area2D
 
 func _ready() -> void:
 	var width: float = width_tiles * TILE
-	_visual = PlatformVisual.build(self, width, THICKNESS, BODY_COLOR)
+	_visual = PlatformVisual.build(self, width, THICKNESS, "crumble")
+	SkinManager.skin_changed.connect(_on_skin_changed)
 	_collision = PlatformVisual.add_one_way_collision(self, width, THICKNESS)
 	_build_detector(width)
 
@@ -81,3 +81,7 @@ func _restore() -> void:
 	is_fallen = false
 	_triggered = false
 	restored.emit()
+
+
+func _on_skin_changed(_skin_id: String) -> void:
+	PlatformVisual.retexture(_visual, "crumble")

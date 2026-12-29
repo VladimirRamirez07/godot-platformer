@@ -2,18 +2,19 @@ extends Area2D
 
 ## Pinchos: hacen dano al jugador mientras los toque (respetando su
 ## invulnerabilidad). El origen es la esquina inferior izquierda, apoyada
-## sobre el suelo; el ancho se define en tiles.
+## sobre el suelo; el ancho se define en tiles. El dibujo repite la textura de
+## pinchos del estilo actual.
 
 @export var width_tiles: int = 2
 
 const TILE: int = 16
-const SPIKE_HEIGHT: float = 10.0
-const SPIKE_COLOR: Color = Color(0.784314, 0.8, 0.847059, 1)
-const BASE_COLOR: Color = Color(0.45098, 0.47451, 0.52549, 1)
+
+var _sprite: Sprite2D
 
 
 func _ready() -> void:
 	_build()
+	SkinManager.skin_changed.connect(_on_skin_changed)
 
 
 func _physics_process(_delta: float) -> void:
@@ -26,24 +27,15 @@ func _physics_process(_delta: float) -> void:
 
 func _build() -> void:
 	var width: float = width_tiles * TILE
-	var teeth: int = width_tiles * 2
-	var tooth_width: float = width / teeth
-
-	var points: PackedVector2Array = PackedVector2Array([Vector2(0, 0)])
-	for i in range(teeth):
-		points.append(Vector2(i * tooth_width + tooth_width / 2.0, -SPIKE_HEIGHT))
-		points.append(Vector2((i + 1) * tooth_width, 0))
-	var spikes: Polygon2D = Polygon2D.new()
-	spikes.color = SPIKE_COLOR
-	spikes.polygon = points
-	add_child(spikes)
-
-	var base: Polygon2D = Polygon2D.new()
-	base.color = BASE_COLOR
-	base.polygon = PackedVector2Array([
-		Vector2(0, -2), Vector2(width, -2), Vector2(width, 0), Vector2(0, 0),
-	])
-	add_child(base)
+	_sprite = Sprite2D.new()
+	_sprite.name = "Sprite"
+	_sprite.centered = false
+	_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_sprite.region_enabled = true
+	_sprite.region_rect = Rect2(0, 0, width, TILE)
+	_sprite.position = Vector2(0, -TILE)
+	_sprite.texture = SkinManager.texture("spikes")
+	add_child(_sprite)
 
 	# Hitbox un poco mas chica que el dibujo para que sea justa.
 	var shape: RectangleShape2D = RectangleShape2D.new()
@@ -52,3 +44,7 @@ func _build() -> void:
 	collision.shape = shape
 	collision.position = Vector2(width / 2.0, -3.0)
 	add_child(collision)
+
+
+func _on_skin_changed(_skin_id: String) -> void:
+	_sprite.texture = SkinManager.texture("spikes")

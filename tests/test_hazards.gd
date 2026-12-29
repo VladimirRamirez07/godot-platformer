@@ -98,13 +98,19 @@ func _test_spikes_have_room() -> void:
 	_next_step()
 
 
+## Centro del grupo de pinchos usado para las pruebas de dano (no tiene nada encima).
+func _damage_spike_center() -> float:
+	var spike: Node2D = _level.get_node("Hazards/Spikes3")
+	return spike.position.x + spike.width_tiles * TILE / 2.0
+
+
 func _test_spikes_damage() -> void:
-	# Spikes3 (x 1376-1424) no tiene nada encima.
+	var center: float = _damage_spike_center()
 	if _frames == 1:
 		_game_state.lives = 3
-		_place_player(Vector2(1400, 290))
+		_place_player(Vector2(center, 290))
 	elif _frames == 30:
-		var pushed: bool = absf(_player.global_position.x - 1400.0) > 8.0
+		var pushed: bool = absf(_player.global_position.x - center) > 8.0
 		if _game_state.lives == 2 and _player.is_invulnerable() and pushed:
 			print("OK: los pinchos restan una vida, empujan y dan invulnerabilidad")
 		else:
@@ -115,7 +121,7 @@ func _test_spikes_damage() -> void:
 func _test_spikes_invulnerability() -> void:
 	if _frames == 1:
 		# Volver a caer encima mientras sigue invulnerable.
-		_player.global_position = Vector2(1400, 290)
+		_player.global_position = Vector2(_damage_spike_center(), 290)
 		_player.velocity = Vector2.ZERO
 	elif _frames == 20:
 		if _game_state.lives == 2:

@@ -6,7 +6,8 @@ extends CharacterBody2D
 ## - Salto variable (soltar el boton corta el salto).
 ## - Coyote time (saltar un instante despues de dejar el borde).
 ## - Jump buffer (registrar el salto un instante antes de tocar el piso).
-## Ademas maneja el dano: retroceso, invulnerabilidad temporal y parpadeo.
+## Ademas maneja el dano (retroceso, invulnerabilidad y parpadeo) y la parte
+## visual: animaciones del estilo actual, squash and stretch y polvo.
 
 signal hurt
 
@@ -36,10 +37,26 @@ signal hurt
 @export var knockback_lock_time: float = 0.25
 @export var blink_interval: float = 0.08
 
+@export_group("Visual")
+@export var jump_stretch: Vector2 = Vector2(0.8, 1.2)
+@export var land_squash: Vector2 = Vector2(1.25, 0.75)
+@export var squash_return_time: float = 0.18
+
+@onready var sprite: AnimatedSprite2D = $Sprite
+@onready var dust: CPUParticles2D = $Dust
+
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _invulnerable_timer: float = 0.0
 var _knockback_timer: float = 0.0
+var _was_on_floor: bool = true
+var _facing: int = 1
+var _squash_tween: Tween
+
+
+func _ready() -> void:
+	_apply_skin()
+	SkinManager.skin_changed.connect(_on_skin_changed)
 
 
 func is_invulnerable() -> bool:
@@ -53,6 +70,7 @@ func _physics_process(delta: float) -> void:
 		_handle_jump()
 		_handle_horizontal(delta)
 	move_and_slide()
+	_update_visuals()
 
 
 func _process(_delta: float) -> void:
@@ -83,6 +101,7 @@ func bounce() -> void:
 	velocity.y = stomp_bounce_held if Input.is_action_pressed("jump") else stomp_bounce
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
+	_squash(jump_stretch)
 
 
 ## Deja al jugador quieto y sin estados temporales (al reaparecer).
@@ -93,6 +112,11 @@ func reset_state() -> void:
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
 	modulate.a = 1.0
+
+
+## Nombre de la animacion que se esta mostrando (util para pruebas).
+func current_animation() -> String:
+	return sprite.animation
 
 
 func _update_timers(delta: float) -> void:
@@ -123,6 +147,8 @@ func _handle_jump() -> void:
 		velocity.y = jump_velocity
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
+		_squash(jump_stretch)
+		_puff()
 
 	# Salto variable: al soltar mientras sube, se corta el impulso.
 	if Input.is_action_just_released("jump") and velocity.y < 0.0:
@@ -135,3 +161,50 @@ func _handle_horizontal(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, direction * speed, acceleration * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+
+
+func _update_visuals() -> void:
+	var on_floor: bool = is_on_floor()
+	if velocity.x > 5.0:
+		_facing = 1
+	elif velocity.x < -5.0:
+		_facing = -1
+	sprite.flip_h = _facing < 0
+
+	var anim: String
+	if on_floor:
+		anim = "run" if absf(velocity.x) > 10.0 else "idle"
+	else:
+		anim = "jump" if velocity.y < 0.0 else "fall"
+	if sprite.animation != anim:
+		sprite.play(anim)
+
+	if on_floor and not _was_on_floor:
+		_squash(land_squash)
+		_puff()
+	_was_on_floor = on_floor
+
+
+func _squash(amount: Vector2) -> void:
+	# El sprite tiene su origen en los pies, asi que se aplasta contra el piso.
+	if _squash_tween:
+		_squash_tween.kill()
+	sprite.scale = amount
+	_squash_tween = create_tween()
+	_squash_tween.tween_property(sprite, "scale", Vector2.ONE, squash_return_time) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _puff() -> void:
+	dust.restart()
+	dust.emitting = true
+
+
+func _apply_skin() -> void:
+	var previous: String = sprite.animation
+	sprite.sprite_frames = SkinManager.frames("player")
+	sprite.play(previous if sprite.sprite_frames.has_animation(previous) else "idle")
+
+
+func _on_skin_changed(_skin_id: String) -> void:
+	_apply_skin()
