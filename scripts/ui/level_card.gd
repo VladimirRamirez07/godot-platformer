@@ -23,8 +23,8 @@ func _ready() -> void:
 
 func present(level_id: String) -> void:
 	var index: int = Progress.index_of(level_id)
-	world_label.text = "MUNDO %s" % level_id
-	name_label.text = Progress.LEVELS[index]["name"] if index != -1 else ""
+	world_label.text = tr("WORLD_N") % level_id
+	name_label.text = tr(Progress.LEVELS[index]["name"]) if index != -1 else ""
 	lives_icon.texture = SkinManager.frames("player").get_frame_texture("idle", 0)
 	lives_label.text = "x %d" % GameState.lives
 	get_tree().paused = true

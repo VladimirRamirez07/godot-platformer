@@ -29,6 +29,7 @@ var _flags: Dictionary = {}
 
 func _initialize() -> void:
 	root.get_node("Settings").save_enabled = false
+	root.get_node("Settings").set_language("es")
 	_progress = root.get_node("Progress")
 	_progress.save_enabled = false
 	_progress.reset_progress()

@@ -51,12 +51,13 @@ func _build_beacon() -> void:
 	beacon.scale = Vector2.ONE * BEACON_SCALE
 	beacon.position = Vector2(0, -20.0 * BEACON_SCALE)
 	add_child(beacon)
-	# El faro es ancho y bajo: la zona de contacto se ajusta a el.
+	# El faro es ancho: la zona de contacto es mas ancha que la del mastil y
+	# igual de alta, para que no se pueda saltar por encima.
 	var shape: RectangleShape2D = RectangleShape2D.new()
-	shape.size = Vector2(52, 96)
+	shape.size = Vector2(52, 220)
 	var collision: CollisionShape2D = hitbox.get_node("CollisionShape2D")
 	collision.shape = shape
-	collision.position = Vector2(0, -40)
+	collision.position = Vector2(0, -94)
 
 
 ## Bonus por tocar el mastil a cierta altura global (y del centro del jugador).

@@ -36,6 +36,7 @@ var _data: Dictionary = {}
 func _initialize() -> void:
 	_settings = root.get_node("Settings")
 	_settings.save_enabled = false
+	_settings.set_language("es")
 	root.get_node("Progress").save_enabled = false
 	_audio = root.get_node("Audio")
 	_game_state = root.get_node("GameState")

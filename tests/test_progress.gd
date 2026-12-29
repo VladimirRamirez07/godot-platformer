@@ -30,6 +30,7 @@ var _mark: Dictionary = {}
 
 func _initialize() -> void:
 	root.get_node("Settings").save_enabled = false
+	root.get_node("Settings").set_language("es")
 	_progress = root.get_node("Progress")
 	_game_state = root.get_node("GameState")
 	_router = root.get_node("SceneRouter")

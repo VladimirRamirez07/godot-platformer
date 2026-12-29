@@ -39,6 +39,7 @@ var _hero_checked: bool = false
 
 func _initialize() -> void:
 	_settings = root.get_node("Settings")
+	_settings.set_language("es")
 	_skins = root.get_node("SkinManager")
 	_router = root.get_node("SceneRouter")
 	_game_state = root.get_node("GameState")

@@ -73,7 +73,7 @@ offset_right = 640.0
 offset_bottom = 124.0
 theme = ExtResource("5_theme")
 theme_override_font_sizes/font_size = 12
-text = "Una aventura de plataformas"
+text = "MENU_SUBTITLE"
 horizontal_alignment = 1
 
 [node name="Buttons" type="VBoxContainer" parent="UI"]
@@ -87,17 +87,17 @@ theme_override_constants/separation = 6
 [node name="PlayButton" type="Button" parent="UI/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Jugar"
+text = "MENU_PLAY"
 
 [node name="OptionsButton" type="Button" parent="UI/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Opciones"
+text = "MENU_OPTIONS"
 
 [node name="QuitButton" type="Button" parent="UI/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Salir"
+text = "MENU_QUIT"
 
 [node name="Controls" type="Label" parent="UI"]
 offset_left = 10.0
@@ -106,7 +106,7 @@ offset_right = 500.0
 offset_bottom = 356.0
 theme = ExtResource("5_theme")
 theme_override_font_sizes/font_size = 10
-text = "Flechas o WASD: mover    Espacio: saltar    Esc: pausa"
+text = "MENU_CONTROLS"
 
 [node name="Version" type="Label" parent="UI"]
 offset_left = 520.0
@@ -115,7 +115,7 @@ offset_right = 630.0
 offset_bottom = 356.0
 theme = ExtResource("5_theme")
 theme_override_font_sizes/font_size = 10
-text = "v0.12.0"
+text = "v1.0.0"
 horizontal_alignment = 2
 
 [node name="OptionsMenu" parent="UI" instance=ExtResource("6_options")]

@@ -2,17 +2,18 @@ extends Node
 
 ## Progreso guardado entre partidas (autoload "Progress"), en user://progress.cfg:
 ## cuantos niveles estan desbloqueados y el mejor resultado de cada uno.
+## El nombre de cada nivel es una clave de traduccion (translations/strings.csv).
 
 signal changed
 
 const LEVELS: Array[Dictionary] = [
-	{"id": "1-1", "name": "Pradera", "path": "res://scenes/levels/level_01.tscn"},
-	{"id": "1-2", "name": "Colinas", "path": "res://scenes/levels/level_02.tscn"},
-	{"id": "1-3", "name": "Risco", "path": "res://scenes/levels/level_03.tscn"},
-	{"id": "2-1", "name": "Caverna de lava", "path": "res://scenes/levels/level_04.tscn"},
-	{"id": "2-2", "name": "Reino de las nubes", "path": "res://scenes/levels/level_05.tscn"},
-	{"id": "2-3", "name": "Lago", "path": "res://scenes/levels/level_06.tscn"},
-	{"id": "2-4", "name": "La Cumbre", "path": "res://scenes/levels/level_07.tscn"},
+	{"id": "1-1", "name": "LEVEL_1_1", "path": "res://scenes/levels/level_01.tscn"},
+	{"id": "1-2", "name": "LEVEL_1_2", "path": "res://scenes/levels/level_02.tscn"},
+	{"id": "1-3", "name": "LEVEL_1_3", "path": "res://scenes/levels/level_03.tscn"},
+	{"id": "2-1", "name": "LEVEL_2_1", "path": "res://scenes/levels/level_04.tscn"},
+	{"id": "2-2", "name": "LEVEL_2_2", "path": "res://scenes/levels/level_05.tscn"},
+	{"id": "2-3", "name": "LEVEL_2_3", "path": "res://scenes/levels/level_06.tscn"},
+	{"id": "2-4", "name": "LEVEL_2_4", "path": "res://scenes/levels/level_07.tscn"},
 ]
 
 var path: String = "user://progress.cfg"
@@ -26,7 +27,9 @@ var best: Dictionary = {}
 var intro_seen: bool = false
 
 
-func _ready() -> void:
+## Se carga al crearse el autoload (antes que cualquier escena), asi lo que
+## una escena o una prueba cambie despues no se pisa con lo guardado.
+func _init() -> void:
 	_load()
 
 

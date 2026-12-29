@@ -47,7 +47,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
-text = "¡NIVEL COMPLETADO!"
+text = "COMPLETE_TITLE"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Root/Panel/VBox"]
@@ -66,7 +66,7 @@ columns = 2
 [node name="CoinsLabel" type="Label" parent="Root/Panel/VBox/Grid"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Monedas"
+text = "COMPLETE_COINS"
 
 [node name="CoinsValue" type="Label" parent="Root/Panel/VBox/Grid"]
 unique_name_in_owner = true
@@ -77,7 +77,7 @@ horizontal_alignment = 2
 [node name="FlagLabel" type="Label" parent="Root/Panel/VBox/Grid"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Bonus de bandera"
+text = "COMPLETE_FLAG"
 
 [node name="FlagValue" type="Label" parent="Root/Panel/VBox/Grid"]
 unique_name_in_owner = true
@@ -88,7 +88,7 @@ horizontal_alignment = 2
 [node name="TimeLabel" type="Label" parent="Root/Panel/VBox/Grid"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Bonus de tiempo"
+text = "COMPLETE_TIME"
 
 [node name="TimeValue" type="Label" parent="Root/Panel/VBox/Grid"]
 unique_name_in_owner = true
@@ -99,7 +99,7 @@ horizontal_alignment = 2
 [node name="ScoreLabel" type="Label" parent="Root/Panel/VBox/Grid"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Puntaje del nivel"
+text = "COMPLETE_SCORE"
 
 [node name="ScoreValue" type="Label" parent="Root/Panel/VBox/Grid"]
 unique_name_in_owner = true
@@ -112,7 +112,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
-text = "¡Nuevo récord!"
+text = "COMPLETE_RECORD"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Root/Panel/VBox"]
@@ -122,15 +122,15 @@ layout_mode = 2
 [node name="NextButton" type="Button" parent="Root/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Siguiente nivel"
+text = "COMPLETE_NEXT"
 
 [node name="SelectButton" type="Button" parent="Root/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Selector de niveles"
+text = "COMMON_LEVEL_SELECT"
 
 [node name="MenuButton" type="Button" parent="Root/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Menú principal"
+text = "COMMON_MAIN_MENU"
 

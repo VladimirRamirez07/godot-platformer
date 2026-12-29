@@ -72,9 +72,11 @@ func wait(seconds: float) -> void:
 
 
 ## Escribe un texto letra por letra, lo deja en pantalla y lo borra.
+## text es una clave de traduccion (o un texto literal).
 func say(text: String, hold: float = 2.2) -> void:
 	if is_done:
 		return
+	text = tr(text)
 	_caption.text = text
 	_caption.visible_ratio = 0.0
 	_caption.modulate.a = 1.0
@@ -127,7 +129,7 @@ func _build_ui() -> void:
 	_ui.add_child(_caption)
 	var hint: Label = Label.new()
 	hint.name = "SkipHint"
-	hint.text = "Esc o Enter: saltar"
+	hint.text = "CUT_SKIP"
 	hint.position = Vector2(500, 14)
 	hint.size = Vector2(130, 16)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

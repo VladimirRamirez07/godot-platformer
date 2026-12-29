@@ -53,14 +53,14 @@ func _build_cards() -> void:
 		box.add_theme_constant_override("separation", 2)
 		card.add_child(box)
 		_add_line(box, "Number", info["id"], 18)
-		_add_line(box, "Name", info["name"], 11)
+		_add_line(box, "Name", tr(info["name"]), 11)
 		var best: Dictionary = Progress.best_for(info["id"])
 		if card.disabled:
-			_add_line(box, "Status", "Bloqueado", 10)
+			_add_line(box, "Status", tr("SELECT_LOCKED"), 10)
 		elif best.is_empty():
-			_add_line(box, "Status", "Sin completar", 10)
+			_add_line(box, "Status", tr("SELECT_NEW"), 10)
 		else:
-			_add_line(box, "Status", "Récord %06d  ·  x%d" % [int(best["score"]), int(best["coins"])], 10)
+			_add_line(box, "Status", tr("SELECT_RECORD") % [int(best["score"]), int(best["coins"])], 10)
 		var path: String = info["path"]
 		card.pressed.connect(func() -> void: SceneRouter.start_level(path))
 		card.focus_entered.connect(_color_card.bind(card, true))
@@ -73,7 +73,7 @@ func _build_cards() -> void:
 
 func _add_world_row(world: String) -> HBoxContainer:
 	var title: Label = Label.new()
-	title.text = "MUNDO %s" % world
+	title.text = tr("WORLD_N") % world
 	title.add_theme_font_size_override("font_size", 11)
 	cards_root.add_child(title)
 	var row: HBoxContainer = HBoxContainer.new()
